@@ -739,7 +739,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ fullScreen = false }) => 
         ref={scrollRef} 
         className="flex-1 overflow-y-auto p-3 sm:p-5 md:p-6 space-y-4 custom-scrollbar"
       >
-        <div className="max-w-3xl mx-auto space-y-4">
+        <div className="w-full max-w-5xl xl:max-w-6xl mx-auto space-y-4">
           {currentMessages.map((msg, idx) => {
             const isUser = msg.role === 'user';
             const isLatestAi = !isUser && idx === currentMessages.map(m => m.role).lastIndexOf('ai');
@@ -765,10 +765,10 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ fullScreen = false }) => 
 
                 {/* Message Bubble */}
                 <div className={clsx(
-                  "max-w-[92%] sm:max-w-[85%] md:max-w-[82%] rounded-2xl text-xs sm:text-sm leading-relaxed shadow-md group/bubble relative",
+                  "rounded-2xl text-xs sm:text-sm leading-relaxed shadow-md group/bubble relative",
                   isUser 
-                    ? "bg-vertus-gold text-vertus-bg light:text-white p-3.5 sm:p-4 rounded-tr-none font-medium" 
-                    : "bg-vertus-card light:bg-[#FAF8F5] border border-vertus-gray/80 light:border-stone-300 text-vertus-white light:text-stone-900 p-3.5 sm:p-5 rounded-tl-none light:shadow-sm"
+                    ? "bg-vertus-gold text-vertus-bg light:text-white p-3.5 sm:p-4 rounded-tr-none font-medium max-w-[90%] sm:max-w-[80%] md:max-w-[75%]" 
+                    : "bg-vertus-card light:bg-[#FAF8F5] border border-vertus-gray/80 light:border-stone-300 text-vertus-white light:text-stone-900 p-3.5 sm:p-5 rounded-tl-none light:shadow-sm flex-1 min-w-0 max-w-full"
                 )}>
                   {isUser ? (
                     <div className="space-y-2">
@@ -825,15 +825,15 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ fullScreen = false }) => 
               <p className="text-[10px] text-vertus-white/40 light:text-stone-600 uppercase tracking-widest font-bold px-1">
                 Sugestões Rápidas • {currentModeConfig.tabTitle}
               </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {currentModeConfig.suggestedPrompts.map((promptText, i) => (
                   <button
                     key={i}
                     onClick={() => handleSend(promptText)}
-                    className="p-2.5 rounded-xl bg-vertus-bg/60 border border-vertus-gray hover:border-vertus-gold/40 hover:bg-vertus-gold/5 text-left text-xs text-vertus-white/70 hover:text-vertus-gold transition-all flex items-start gap-2 group cursor-pointer light:bg-white light:border-stone-300 light:shadow-sm light:text-stone-800 light:hover:text-amber-950 light:hover:border-amber-500 light:hover:bg-amber-50/50"
+                    className="p-3 sm:p-3.5 rounded-xl bg-vertus-bg/60 border border-vertus-gray hover:border-vertus-gold/40 hover:bg-vertus-gold/5 text-left text-xs sm:text-sm text-vertus-white/80 hover:text-vertus-gold transition-all flex items-start gap-2.5 group cursor-pointer light:bg-white light:border-stone-300 light:shadow-sm light:text-stone-800 light:hover:text-amber-950 light:hover:border-amber-500 light:hover:bg-amber-50/50"
                   >
-                    <Sparkles className="w-3.5 h-3.5 text-vertus-gold light:text-amber-700 shrink-0 mt-0.5 group-hover:scale-110 transition-transform" />
-                    <span className="line-clamp-2 leading-relaxed font-normal light:font-medium">{promptText}</span>
+                    <Sparkles className="w-4 h-4 text-vertus-gold light:text-amber-700 shrink-0 mt-0.5 group-hover:scale-110 transition-transform" />
+                    <span className="leading-relaxed font-normal light:font-medium">{promptText}</span>
                   </button>
                 ))}
               </div>
@@ -844,7 +844,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ fullScreen = false }) => 
 
       {/* Input Area */}
       <div className="p-3 sm:p-4 bg-vertus-bg/90 light:bg-[#F4F0E8] backdrop-blur-md border-t border-vertus-gray/60 light:border-stone-300 shrink-0">
-        <div className="max-w-3xl mx-auto space-y-2">
+        <div className="w-full max-w-5xl xl:max-w-6xl mx-auto space-y-2">
           {/* Image Attachment Preview & Strategic WhatsApp Analysis */}
           {attachedImage && (
             <div className="p-3 bg-vertus-card/90 light:bg-white border border-emerald-500/30 light:border-emerald-400 rounded-2xl space-y-2.5 shadow-lg light:shadow-md animate-in fade-in zoom-in-95 duration-200">
