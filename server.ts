@@ -2272,12 +2272,13 @@ DIRETRIZES DE SAÍDA:
       const contents = formattedContents.length > 0 ? formattedContents : [{ role: 'user', parts: [{ text: 'Olá' }] }];
 
       let response: any = null;
-      let modelToUse = "gemini-3.5-flash";
+      const candidateModels = ["gemini-flash-latest", "gemini-3.1-flash-lite", "gemini-3.8-flash", "gemini-3.5-flash"];
       let attempts = 0;
       const maxAttempts = 4;
       let lastErr: any = null;
 
       while (attempts < maxAttempts) {
+        const modelToUse = candidateModels[attempts % candidateModels.length];
         attempts++;
         try {
           console.log(`[AI Request] Sending to ${modelToUse} (Attempt ${attempts}/${maxAttempts})...`);
@@ -2298,7 +2299,7 @@ DIRETRIZES DE SAÍDA:
           console.warn(`[AI Attempt ${attempts} failed with model ${modelToUse}]:`, errMessage);
           
           if (attempts < maxAttempts) {
-            // Wait with backoff before next attempt (or minimal delay for transient model-specific errors)
+            // Wait with backoff before next attempt
             const errMessageText = String(errMessage || "");
             const isTransientError = errMessageText.includes("503") || 
                                      errMessageText.includes("500") || 
@@ -2307,21 +2308,9 @@ DIRETRIZES DE SAÍDA:
                                      errMessageText.includes("UNAVAILABLE") || 
                                      errMessageText.includes("busy");
             
-            const waitTime = isTransientError ? 50 : 1000 * attempts;
+            const waitTime = isTransientError ? 400 * attempts : 1000 * attempts;
             console.log(`Waiting ${waitTime}ms before attempt ${attempts + 1}...`);
             await new Promise(resolve => setTimeout(resolve, waitTime));
-            
-            // Rotate models to try different resource pools and quotas:
-            if (attempts === 1) {
-              console.log("Switching model to 'gemini-3.1-flash-lite' (high-availability lite fallback) for Attempt 2.");
-              modelToUse = "gemini-3.1-flash-lite";
-            } else if (attempts === 2) {
-              console.log("Switching model to 'gemini-flash-latest' for Attempt 3.");
-              modelToUse = "gemini-flash-latest";
-            } else if (attempts === 3) {
-              console.log("Switching model back to 'gemini-3.1-flash-lite' for Attempt 4.");
-              modelToUse = "gemini-3.1-flash-lite";
-            }
           }
         }
       }
@@ -2344,6 +2333,8 @@ DIRETRIZES DE SAÍDA:
         userFriendlyMessage = 'Limite de uso da API atingido (quota excedida). Verifique sua cota no Google AI Studio.';
       } else if (errStr.includes('location') || errStr.includes('not available')) {
         userFriendlyMessage = 'O modelo Gemini não está disponível na região do seu servidor Railway.';
+      } else if (errStr.includes('503') || errStr.includes('demand') || errStr.includes('UNAVAILABLE')) {
+        userFriendlyMessage = 'A inteligência artificial está enfrentando pico temporário de demanda nos servidores do Google. Por favor, tente enviar novamente em alguns segundos.';
       }
 
       res.status(500).json({ 

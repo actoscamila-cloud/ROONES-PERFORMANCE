@@ -403,7 +403,18 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ fullScreen = false }) => 
       }
     } catch (error: any) {
       console.error('AI Error:', error);
-      const serverMessage = error.response?.data?.message || 'Erro ao comunicar com a IZA. Verifique sua conexão com a internet ou tente novamente em instantes.';
+      let serverMessage = error.response?.data?.message;
+      if (!serverMessage) {
+        if (typeof error.response?.data === 'string' && error.response.data.includes('502')) {
+          serverMessage = 'O servidor Railway está reiniciando ou temporariamente indisponível (502 Bad Gateway). Aguarde 1 minuto e tente novamente.';
+        } else if (error.code === 'ECONNABORTED' || error.message?.includes('timeout')) {
+          serverMessage = 'A resposta da IZA demorou mais que o esperado (tempo limite). Por favor, tente enviar novamente.';
+        } else if (typeof navigator !== 'undefined' && !navigator.onLine) {
+          serverMessage = 'Você parece estar sem conexão com a internet. Verifique sua rede Wi-Fi ou dados móveis.';
+        } else {
+          serverMessage = error.message || 'Erro ao comunicar com a IZA. Verifique sua conexão com a internet ou tente novamente em instantes.';
+        }
+      }
       const errorMessage: ChatMessage = { 
         role: 'ai', 
         text: serverMessage,

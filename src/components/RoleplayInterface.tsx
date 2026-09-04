@@ -272,7 +272,18 @@ const RoleplayInterface: React.FC = () => {
       }
     } catch (err: any) {
       console.error('AI Roleplay Error:', err);
-      const serverMessage = err.response?.data?.message || 'Erro ao comunicar com a Iza. Tente novamente em instantes.';
+      let serverMessage = err.response?.data?.message;
+      if (!serverMessage) {
+        if (typeof err.response?.data === 'string' && err.response.data.includes('502')) {
+          serverMessage = 'O servidor Railway está reiniciando ou temporariamente indisponível (502 Bad Gateway). Aguarde 1 minuto e tente novamente.';
+        } else if (err.code === 'ECONNABORTED' || err.message?.includes('timeout')) {
+          serverMessage = 'A resposta demorou mais que o esperado (tempo limite). Por favor, tente enviar novamente.';
+        } else if (typeof navigator !== 'undefined' && !navigator.onLine) {
+          serverMessage = 'Você parece estar sem conexão com a internet. Verifique sua rede Wi-Fi ou dados móveis.';
+        } else {
+          serverMessage = err.message || 'Erro ao comunicar com a Iza. Tente novamente em instantes.';
+        }
+      }
       setMessages(prev => [
         ...prev,
         { role: 'ai', text: serverMessage, timestamp: new Date().toISOString() }

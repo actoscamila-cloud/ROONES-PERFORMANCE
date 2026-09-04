@@ -4,7 +4,7 @@ const API_URL = '/api';
 
 const api = axios.create({
   baseURL: API_URL,
-  timeout: 15000,
+  timeout: 60000, // 60s timeout for AI generation and mobile networks
 });
 
 api.interceptors.request.use((config) => {
