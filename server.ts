@@ -2272,7 +2272,8 @@ DIRETRIZES DE SAÍDA:
       const contents = formattedContents.length > 0 ? formattedContents : [{ role: 'user', parts: [{ text: 'Olá' }] }];
 
       let response: any = null;
-      const candidateModels = ["gemini-flash-latest", "gemini-3.1-flash-lite", "gemini-3.8-flash", "gemini-3.5-flash"];
+      // gemini-3.1-flash-lite is the fastest and has highest availability without 503 demand spikes
+      const candidateModels = ["gemini-3.1-flash-lite", "gemini-3.8-flash", "gemini-flash-latest"];
       let attempts = 0;
       const maxAttempts = 4;
       let lastErr: any = null;
