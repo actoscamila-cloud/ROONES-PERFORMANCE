@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { Download, Smartphone, X, Share, PlusSquare, Monitor, MoreVertical } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
@@ -22,6 +23,18 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
   }
 
   const isAndroid = typeof navigator !== 'undefined' && /android/i.test(navigator.userAgent);
+
+  // Lock body scroll when modal is open
+  useEffect(() => {
+    if (showGuide) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [showGuide]);
 
   // Handle click
   const handleClick = async () => {
@@ -83,135 +96,148 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
         </button>
       )}
 
-      {/* Adaptive Device Installation Guide Modal */}
-      <AnimatePresence>
-        {showGuide && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
-            <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              className="w-full max-w-sm rounded-3xl bg-vertus-card border border-vertus-gold/40 p-6 shadow-2xl relative space-y-4"
+      {/* Adaptive Device Installation Guide Modal rendered in Portal */}
+      {typeof document !== 'undefined' && createPortal(
+        <AnimatePresence>
+          {showGuide && (
+            <div 
+              className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/85 backdrop-blur-md p-4 overflow-y-auto"
+              onClick={(e) => {
+                if (e.target === e.currentTarget) setShowGuide(false);
+              }}
             >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-vertus-gold/15 border border-vertus-gold/30 flex items-center justify-center text-vertus-gold">
-                    {isIOS || isAndroid ? <Smartphone className="w-5 h-5" /> : <Monitor className="w-5 h-5" />}
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-bold text-vertus-white">Instalar App Vertus</h3>
-                    <p className="text-[10px] text-vertus-white/50">
-                      {isIOS ? 'No seu iPhone ou iPad' : isAndroid ? 'No seu celular Android' : 'No seu Computador / Notebook'}
-                    </p>
-                  </div>
-                </div>
-                <button
-                  onClick={() => setShowGuide(false)}
-                  className="p-1 rounded-lg text-vertus-white/40 hover:text-vertus-white cursor-pointer"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              {isIOS ? (
-                <div className="space-y-3 text-xs text-vertus-white/80 bg-vertus-bg/80 border border-vertus-gray p-4 rounded-2xl">
-                  <div className="flex items-start gap-3">
-                    <div className="w-6 h-6 rounded-lg bg-vertus-gold/20 flex items-center justify-center text-vertus-gold shrink-0 mt-0.5 font-bold">
-                      1
-                    </div>
-                    <p>
-                      No navegador Safari, toque no botão <strong className="text-vertus-gold inline-flex items-center gap-1"><Share className="w-3.5 h-3.5 inline" /> Compartilhar</strong> na barra inferior.
-                    </p>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <div className="w-6 h-6 rounded-lg bg-vertus-gold/20 flex items-center justify-center text-vertus-gold shrink-0 mt-0.5 font-bold">
-                      2
-                    </div>
-                    <p>
-                      Role as opções e selecione <strong className="text-vertus-gold inline-flex items-center gap-1"><PlusSquare className="w-3.5 h-3.5 inline" /> Adicionar à Tela de Início</strong>.
-                    </p>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <div className="w-6 h-6 rounded-lg bg-vertus-gold/20 flex items-center justify-center text-vertus-gold shrink-0 mt-0.5 font-bold">
-                      3
-                    </div>
-                    <p>
-                      Toque em <strong>Adicionar</strong> no canto superior. O ícone da Vertus funcionará como um app nativo.
-                    </p>
-                  </div>
-                </div>
-              ) : isAndroid ? (
-                <div className="space-y-3 text-xs text-vertus-white/80 bg-vertus-bg/80 border border-vertus-gray p-4 rounded-2xl">
-                  <div className="flex items-start gap-3">
-                    <div className="w-6 h-6 rounded-lg bg-vertus-gold/20 flex items-center justify-center text-vertus-gold shrink-0 mt-0.5 font-bold">
-                      1
-                    </div>
-                    <p>
-                      Toque no menu de <strong className="text-vertus-gold inline-flex items-center gap-1"><MoreVertical className="w-3.5 h-3.5 inline" /> 3 pontos</strong> no canto superior do Chrome.
-                    </p>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <div className="w-6 h-6 rounded-lg bg-vertus-gold/20 flex items-center justify-center text-vertus-gold shrink-0 mt-0.5 font-bold">
-                      2
-                    </div>
-                    <p>
-                      Selecione <strong className="text-vertus-gold">Instalar aplicativo</strong> ou <strong>Adicionar à tela inicial</strong>.
-                    </p>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <div className="w-6 h-6 rounded-lg bg-vertus-gold/20 flex items-center justify-center text-vertus-gold shrink-0 mt-0.5 font-bold">
-                      3
-                    </div>
-                    <p>
-                      Confirme em <strong>Instalar</strong> para fixar o app com abertura instantânea.
-                    </p>
-                  </div>
-                </div>
-              ) : (
-                <div className="space-y-3 text-xs text-vertus-white/80 bg-vertus-bg/80 border border-vertus-gray p-4 rounded-2xl">
-                  <div className="flex items-start gap-3">
-                    <div className="w-6 h-6 rounded-lg bg-vertus-gold/20 flex items-center justify-center text-vertus-gold shrink-0 mt-0.5 font-bold">
-                      1
-                    </div>
-                    <p>
-                      Clique no ícone de <strong className="text-vertus-gold inline-flex items-center gap-1"><Download className="w-3.5 h-3.5 inline" /> Instalar</strong> no canto direito da barra de endereço do Chrome ou Edge.
-                    </p>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <div className="w-6 h-6 rounded-lg bg-vertus-gold/20 flex items-center justify-center text-vertus-gold shrink-0 mt-0.5 font-bold">
-                      2
-                    </div>
-                    <p>
-                      Ou clique nos <strong className="text-vertus-gold">3 pontos</strong> do navegador &gt; <strong>Salvar e compartilhar</strong> &gt; <strong>Instalar Vertus Performance</strong>.
-                    </p>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <div className="w-6 h-6 rounded-lg bg-vertus-gold/20 flex items-center justify-center text-vertus-gold shrink-0 mt-0.5 font-bold">
-                      3
-                    </div>
-                    <p>
-                      O sistema abrirá uma janela independente sem abas do navegador, igual a um software desktop.
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              <button
-                onClick={() => setShowGuide(false)}
-                className="w-full py-2.5 rounded-xl bg-vertus-gold text-vertus-bg font-bold text-xs hover:scale-101 active:scale-98 transition-all cursor-pointer shadow-md"
+              <motion.div
+                initial={{ scale: 0.95, opacity: 0, y: 10 }}
+                animate={{ scale: 1, opacity: 1, y: 0 }}
+                exit={{ scale: 0.95, opacity: 0, y: 10 }}
+                transition={{ duration: 0.2 }}
+                className="w-full max-w-sm rounded-3xl bg-vertus-card border border-vertus-gold/40 p-5 sm:p-6 shadow-2xl relative my-auto max-h-[88dvh] flex flex-col"
               >
-                Entendi, voltar ao app
-              </button>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+                <div className="flex items-center justify-between pb-3 border-b border-vertus-gray/40 shrink-0">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-9 h-9 rounded-xl bg-vertus-gold/15 border border-vertus-gold/30 flex items-center justify-center text-vertus-gold shrink-0">
+                      {isIOS || isAndroid ? <Smartphone className="w-5 h-5" /> : <Monitor className="w-5 h-5" />}
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-bold text-vertus-white">Instalar App Vertus</h3>
+                      <p className="text-[10px] text-vertus-white/60">
+                        {isIOS ? 'No seu iPhone ou iPad' : isAndroid ? 'No seu celular Android' : 'No seu Computador / Notebook'}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => setShowGuide(false)}
+                    className="p-1.5 rounded-lg text-vertus-white/50 hover:text-vertus-white hover:bg-vertus-gray/50 cursor-pointer transition-colors"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+
+                <div className="overflow-y-auto py-3 space-y-3 pr-0.5 my-1">
+                  {isIOS ? (
+                    <div className="space-y-3 text-xs text-vertus-white/80 bg-vertus-bg/80 border border-vertus-gray p-4 rounded-2xl">
+                      <div className="flex items-start gap-3">
+                        <div className="w-6 h-6 rounded-lg bg-vertus-gold/20 flex items-center justify-center text-vertus-gold shrink-0 mt-0.5 font-bold">
+                          1
+                        </div>
+                        <p>
+                          No navegador Safari, toque no botão <strong className="text-vertus-gold inline-flex items-center gap-1"><Share className="w-3.5 h-3.5 inline" /> Compartilhar</strong> na barra inferior.
+                        </p>
+                      </div>
+
+                      <div className="flex items-start gap-3">
+                        <div className="w-6 h-6 rounded-lg bg-vertus-gold/20 flex items-center justify-center text-vertus-gold shrink-0 mt-0.5 font-bold">
+                          2
+                        </div>
+                        <p>
+                          Role as opções e selecione <strong className="text-vertus-gold inline-flex items-center gap-1"><PlusSquare className="w-3.5 h-3.5 inline" /> Adicionar à Tela de Início</strong>.
+                        </p>
+                      </div>
+
+                      <div className="flex items-start gap-3">
+                        <div className="w-6 h-6 rounded-lg bg-vertus-gold/20 flex items-center justify-center text-vertus-gold shrink-0 mt-0.5 font-bold">
+                          3
+                        </div>
+                        <p>
+                          Toque em <strong>Adicionar</strong> no canto superior. O ícone da Vertus funcionará como um app nativo.
+                        </p>
+                      </div>
+                    </div>
+                  ) : isAndroid ? (
+                    <div className="space-y-3 text-xs text-vertus-white/80 bg-vertus-bg/80 border border-vertus-gray p-4 rounded-2xl">
+                      <div className="flex items-start gap-3">
+                        <div className="w-6 h-6 rounded-lg bg-vertus-gold/20 flex items-center justify-center text-vertus-gold shrink-0 mt-0.5 font-bold">
+                          1
+                        </div>
+                        <p>
+                          Toque no menu de <strong className="text-vertus-gold inline-flex items-center gap-1"><MoreVertical className="w-3.5 h-3.5 inline" /> 3 pontos</strong> no canto superior do Chrome.
+                        </p>
+                      </div>
+
+                      <div className="flex items-start gap-3">
+                        <div className="w-6 h-6 rounded-lg bg-vertus-gold/20 flex items-center justify-center text-vertus-gold shrink-0 mt-0.5 font-bold">
+                          2
+                        </div>
+                        <p>
+                          Selecione <strong className="text-vertus-gold">Instalar aplicativo</strong> ou <strong>Adicionar à tela inicial</strong>.
+                        </p>
+                      </div>
+
+                      <div className="flex items-start gap-3">
+                        <div className="w-6 h-6 rounded-lg bg-vertus-gold/20 flex items-center justify-center text-vertus-gold shrink-0 mt-0.5 font-bold">
+                          3
+                        </div>
+                        <p>
+                          Confirme em <strong>Instalar</strong> para fixar o app com abertura instantânea.
+                        </p>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="space-y-3 text-xs text-vertus-white/80 bg-vertus-bg/80 border border-vertus-gray p-4 rounded-2xl">
+                      <div className="flex items-start gap-3">
+                        <div className="w-6 h-6 rounded-lg bg-vertus-gold/20 flex items-center justify-center text-vertus-gold shrink-0 mt-0.5 font-bold">
+                          1
+                        </div>
+                        <p>
+                          Clique no ícone de <strong className="text-vertus-gold inline-flex items-center gap-1"><Download className="w-3.5 h-3.5 inline" /> Instalar</strong> no canto direito da barra de endereço do Chrome ou Edge.
+                        </p>
+                      </div>
+
+                      <div className="flex items-start gap-3">
+                        <div className="w-6 h-6 rounded-lg bg-vertus-gold/20 flex items-center justify-center text-vertus-gold shrink-0 mt-0.5 font-bold">
+                          2
+                        </div>
+                        <p>
+                          Ou clique nos <strong className="text-vertus-gold">3 pontos</strong> do navegador &gt; <strong>Salvar e compartilhar</strong> &gt; <strong>Instalar Vertus Performance</strong>.
+                        </p>
+                      </div>
+
+                      <div className="flex items-start gap-3">
+                        <div className="w-6 h-6 rounded-lg bg-vertus-gold/20 flex items-center justify-center text-vertus-gold shrink-0 mt-0.5 font-bold">
+                          3
+                        </div>
+                        <p>
+                          O sistema abrirá uma janela independente sem abas do navegador, igual a um software desktop.
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="pt-2 shrink-0">
+                  <button
+                    onClick={() => setShowGuide(false)}
+                    className="w-full py-2.5 rounded-xl bg-vertus-gold text-vertus-bg font-bold text-xs hover:scale-101 active:scale-98 transition-all cursor-pointer shadow-md"
+                  >
+                    Entendi, voltar ao app
+                  </button>
+                </div>
+              </motion.div>
+            </div>
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
     </>
   );
 };

@@ -136,8 +136,33 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const unsubUsers = onSnapshot(collection(db, 'users'), (snapshot) => {
       if (!snapshot.empty) {
-        const usersData = snapshot.docs.map(doc => doc.data() as User);
-        setUsers(usersData);
+        const rawUsersData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }) as User);
+        
+        // Check for duplicate admins: keep only 1 official Admin Vertus
+        const adminUsers = rawUsersData.filter(u => u.role === 'VERTUS_ADMIN' || (u.email && u.email.toLowerCase().includes('admin@vertus')));
+        if (adminUsers.length > 1) {
+          const primaryAdmin = adminUsers.find(u => u.email?.toLowerCase() === 'admin@vertus.com.br') || 
+                               adminUsers.find(u => u.id === '4') || 
+                               adminUsers[0];
+          const duplicatesToPurge = adminUsers.filter(u => u.id !== primaryAdmin.id);
+          const cleanedUsers = [
+            primaryAdmin,
+            ...rawUsersData.filter(u => u.role !== 'VERTUS_ADMIN' && !(u.email && u.email.toLowerCase().includes('admin@vertus')))
+          ];
+          setUsers(cleanedUsers);
+
+          // Purge duplicate admin documents from Firestore
+          const batch = writeBatch(db);
+          duplicatesToPurge.forEach(dup => {
+            batch.delete(doc(db, 'users', dup.id));
+          });
+          batch.commit().catch(err => {
+            console.warn('Error purging duplicate admin accounts from Firestore:', err);
+          });
+          return;
+        }
+
+        setUsers(rawUsersData);
       } else {
         // Seed initial users into Firestore
         console.log('Seeding initial users to Firestore...');

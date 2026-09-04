@@ -196,12 +196,50 @@ const Admin: React.FC = () => {
     setIsEditingUser(false);
   };
 
-  const deleteUser = (id: string) => {
-    const user = users.find(u => u.id === id);
-    if (user?.role === 'VERTUS_ADMIN') {
-      toast.error('O usuário Administrador Principal não pode ser excluído.');
+  // Identify admins and consolidate duplicates to maintain only 1 master admin
+  const adminUsers = users.filter(u => u.role === 'VERTUS_ADMIN' || (u.email && u.email.toLowerCase().includes('admin@vertus')));
+  const primaryAdmin = adminUsers.find(u => u.email?.toLowerCase() === 'admin@vertus.com.br') || 
+                       adminUsers.find(u => u.id === '4') || 
+                       adminUsers[0];
+
+  // Auto-consolidate multiple admin entries if found
+  React.useEffect(() => {
+    if (adminUsers.length > 1 && primaryAdmin) {
+      console.log(`[Admin] Auto-consolidating ${adminUsers.length} admin accounts to single master admin.`);
+      const consolidated = [
+        primaryAdmin,
+        ...users.filter(u => u.role !== 'VERTUS_ADMIN' && !(u.email && u.email.toLowerCase().includes('admin@vertus')))
+      ];
+      setUsers(consolidated);
+      syncAdminData({ users: consolidated });
+      toast.info('Cadastros admin duplicados foram consolidados automaticamente em 1 único Administrador.');
+    }
+  }, [users.length, adminUsers.length]);
+
+  const handleManualConsolidateAdmins = () => {
+    if (adminUsers.length <= 1 || !primaryAdmin) {
+      toast.info('Já existe apenas 1 cadastro de Administrador ativo.');
       return;
     }
+    const consolidated = [
+      primaryAdmin,
+      ...users.filter(u => u.role !== 'VERTUS_ADMIN' && !(u.email && u.email.toLowerCase().includes('admin@vertus')))
+    ];
+    setUsers(consolidated);
+    syncAdminData({ users: consolidated });
+    toast.success('Cadastros admin duplicados consolidados com sucesso!');
+  };
+
+  const deleteUser = (id: string) => {
+    const user = users.find(u => u.id === id);
+    const totalAdmins = users.filter(u => u.role === 'VERTUS_ADMIN' || (u.email && u.email.toLowerCase().includes('admin@vertus'))).length;
+    
+    // Protect only the single remaining admin
+    if ((user?.role === 'VERTUS_ADMIN' || (user?.email && user.email.toLowerCase().includes('admin@vertus'))) && totalAdmins <= 1) {
+      toast.error('O sistema precisa manter pelo menos um Administrador Principal.');
+      return;
+    }
+
     const newUsers = users.filter(u => u.id !== id);
     setUsers(newUsers);
     setUserToDelete(null);
@@ -365,15 +403,29 @@ const Admin: React.FC = () => {
                         <Edit3 className="w-3.5 h-3.5 text-vertus-gold" />
                         <span>Editar</span>
                       </button>
-                      {u.role !== 'VERTUS_ADMIN' && (
-                        <button 
-                          onClick={() => setUserToDelete(u)}
-                          className="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-semibold flex items-center transition-colors cursor-pointer"
-                          title="Excluir Acesso"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      )}
+                      {(() => {
+                        const isAdminUser = u.role === 'VERTUS_ADMIN' || (u.email && u.email.toLowerCase().includes('admin@vertus'));
+                        const isSoleAdmin = isAdminUser && users.filter(usr => usr.role === 'VERTUS_ADMIN' || (usr.email && usr.email.toLowerCase().includes('admin@vertus'))).length <= 1;
+                        if (isSoleAdmin) {
+                          return (
+                            <span 
+                              className="p-1.5 text-vertus-gold/60 flex items-center" 
+                              title="Administrador Principal Protegido"
+                            >
+                              <Shield className="w-3.5 h-3.5 text-vertus-gold" />
+                            </span>
+                          );
+                        }
+                        return (
+                          <button 
+                            onClick={() => setUserToDelete(u)}
+                            className="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-semibold flex items-center transition-colors cursor-pointer"
+                            title="Excluir Acesso"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        );
+                      })()}
                     </div>
                   </div>
                 );
@@ -400,6 +452,9 @@ const Admin: React.FC = () => {
                 <tbody className="divide-y divide-vertus-gray">
                   {filteredUsers.map((u) => {
                     const isExpired = u.expiresAt && isAfter(new Date(), new Date(u.expiresAt));
+                    const isAdminUser = u.role === 'VERTUS_ADMIN' || (u.email && u.email.toLowerCase().includes('admin@vertus'));
+                    const isSoleAdmin = isAdminUser && users.filter(usr => usr.role === 'VERTUS_ADMIN' || (usr.email && usr.email.toLowerCase().includes('admin@vertus'))).length <= 1;
+
                     return (
                       <tr key={u.id} className="hover:bg-vertus-white/5 transition-colors">
                         <td className="px-4 sm:px-6 py-3.5">
@@ -408,18 +463,26 @@ const Admin: React.FC = () => {
                               {u.name?.charAt(0).toUpperCase() || 'U'}
                             </div>
                             <div>
-                              <p className="font-semibold text-vertus-white text-xs sm:text-sm">{u.name}</p>
+                              <div className="flex items-center gap-1.5">
+                                <p className="font-semibold text-vertus-white text-xs sm:text-sm">{u.name}</p>
+                                {isSoleAdmin && (
+                                  <span className="text-[9px] px-1.5 py-0.2 rounded bg-vertus-gold/15 text-vertus-gold font-bold border border-vertus-gold/30">
+                                    Principal
+                                  </span>
+                                )}
+                              </div>
                               <p className="text-[11px] text-vertus-white/40">{u.email}</p>
                             </div>
                           </div>
                         </td>
                         <td className="px-4 sm:px-6 py-3.5">
                           <span className={clsx(
-                            "text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider",
+                            "text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider inline-flex items-center gap-1",
                             u.role === 'VERTUS_ADMIN' || u.role === 'SUPER_ADMIN'
                               ? "bg-vertus-gold/15 text-vertus-gold border border-vertus-gold/30"
                               : "bg-blue-500/10 text-blue-400 border border-blue-500/20"
                           )}>
+                            {isSoleAdmin && <Shield className="w-2.5 h-2.5 text-vertus-gold shrink-0" />}
                             {u.role.replace('_', ' ')}
                           </span>
                         </td>
@@ -453,7 +516,14 @@ const Admin: React.FC = () => {
                             >
                               <Edit3 className="w-4 h-4" />
                             </button>
-                            {u.role !== 'VERTUS_ADMIN' && (
+                            {isSoleAdmin ? (
+                              <span 
+                                className="p-2 text-vertus-gold/50 cursor-help flex items-center justify-center"
+                                title="Administrador Principal (Único e protegido contra exclusão)"
+                              >
+                                <Shield className="w-4 h-4 text-vertus-gold" />
+                              </span>
+                            ) : (
                               <button 
                                 onClick={() => setUserToDelete(u)}
                                 title="Excluir Acesso"
