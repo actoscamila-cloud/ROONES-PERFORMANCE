@@ -3,6 +3,7 @@ import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { MessageSquare, MessageCircle, User, ShieldCheck, LogOut, Sparkles, UserCheck, Sun, Moon } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useThemeMode } from '../hooks/useThemeMode';
+import { useVisualViewport } from '../hooks/useVisualViewport';
 import { clsx } from 'clsx';
 import PWAInstallButton from './PWAInstallButton';
 import { UserAvatar } from './UserAvatar';
@@ -32,7 +33,7 @@ export const MobileHeader: React.FC = () => {
   };
 
   return (
-    <header className="md:hidden sticky top-0 z-40 bg-vertus-sidebar/95 backdrop-blur-xl border-b border-vertus-gray/30 px-4 py-3 flex items-center justify-between shadow-md">
+    <header className="md:hidden sticky top-0 z-40 bg-vertus-sidebar/95 backdrop-blur-xl border-b border-vertus-gray/30 px-4 py-3 flex items-center justify-between shadow-md shrink-0">
       <div className="flex items-center gap-3">
         <button 
           onClick={() => navigate('/')} 
@@ -91,6 +92,13 @@ export const MobileHeader: React.FC = () => {
 export const MobileBottomNav: React.FC = () => {
   const { user } = useAuth();
   const location = useLocation();
+  const { isKeyboardOpen } = useVisualViewport();
+
+  // If virtual keyboard is open on mobile, hide the bottom nav bar
+  // to give maximum screen real estate to the input bar and chat messages
+  if (isKeyboardOpen) {
+    return null;
+  }
 
   const navItems = [
     { icon: MessageSquare, label: 'Iza Mentora', path: '/' },
@@ -104,7 +112,7 @@ export const MobileBottomNav: React.FC = () => {
   }
 
   return (
-    <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-vertus-sidebar/95 backdrop-blur-xl border-t border-vertus-gray/40 px-2 py-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(0,0,0,0.4)]">
+    <nav className="md:hidden shrink-0 w-full z-30 bg-vertus-sidebar/95 backdrop-blur-xl border-t border-vertus-gray/40 px-2 py-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(0,0,0,0.4)]">
       <div className="flex items-center justify-around">
         {navItems.map((item) => {
           const isActive = item.path === '/' 

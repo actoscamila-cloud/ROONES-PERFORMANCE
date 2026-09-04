@@ -312,7 +312,81 @@ const Admin: React.FC = () => {
           </div>
 
           <div className="bg-vertus-card border border-vertus-gray rounded-2xl overflow-hidden">
-            <div className="overflow-x-auto">
+            {/* Mobile Cards List */}
+            <div className="md:hidden divide-y divide-vertus-gray/60">
+              {filteredUsers.map((u) => {
+                const isExpired = u.expiresAt && isAfter(new Date(), new Date(u.expiresAt));
+                return (
+                  <div key={u.id} className="p-3.5 space-y-2.5">
+                    <div className="flex items-start justify-between gap-2.5">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-8 h-8 rounded-full bg-vertus-gray border border-vertus-gold/20 flex items-center justify-center font-bold text-vertus-gold text-xs shrink-0">
+                          {u.name?.charAt(0).toUpperCase() || 'U'}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-semibold text-vertus-white text-xs sm:text-sm truncate">{u.name}</p>
+                          <p className="text-[11px] text-vertus-white/40 truncate">{u.email}</p>
+                        </div>
+                      </div>
+                      <span className={clsx(
+                        "text-[9px] font-bold px-2 py-0.5 rounded uppercase tracking-wider shrink-0",
+                        u.role === 'VERTUS_ADMIN' || u.role === 'SUPER_ADMIN'
+                          ? "bg-vertus-gold/15 text-vertus-gold border border-vertus-gold/30"
+                          : "bg-blue-500/10 text-blue-400 border border-blue-500/20"
+                      )}>
+                        {u.role.replace('_', ' ')}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between text-xs bg-vertus-bg/70 rounded-xl px-3 py-2 border border-vertus-gray/40">
+                      <div className="truncate mr-2">
+                        <span className="text-[9px] text-vertus-white/40 uppercase block">Clínica</span>
+                        <span className="text-vertus-white/80 font-medium text-xs">{u.clinicId || 'Vertus Padrão'}</span>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <span className="text-[9px] text-vertus-white/40 uppercase block">Status</span>
+                        <span className={clsx(
+                          "font-semibold text-xs",
+                          isExpired ? "text-red-400" : "text-emerald-400"
+                        )}>
+                          {isExpired ? 'Expirado' : u.accessDuration === 'LIFETIME' ? 'Vitalício' : `${u.accessDuration || '30'} dias`}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-end gap-2 pt-0.5">
+                      <button 
+                        onClick={() => {
+                          setEditingUser(u);
+                          setIsEditingUser(true);
+                        }}
+                        className="px-3 py-1.5 rounded-lg bg-vertus-gray/60 hover:bg-vertus-gold/20 text-vertus-white/80 hover:text-vertus-gold text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                      >
+                        <Edit3 className="w-3.5 h-3.5 text-vertus-gold" />
+                        <span>Editar</span>
+                      </button>
+                      {u.role !== 'VERTUS_ADMIN' && (
+                        <button 
+                          onClick={() => setUserToDelete(u)}
+                          className="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-semibold flex items-center transition-colors cursor-pointer"
+                          title="Excluir Acesso"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+              {filteredUsers.length === 0 && (
+                <div className="py-10 text-center text-vertus-white/30 text-xs">
+                  Nenhum usuário encontrado.
+                </div>
+              )}
+            </div>
+
+            {/* Desktop Table View */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-xs sm:text-sm">
                 <thead>
                   <tr className="bg-vertus-gray/30 border-b border-vertus-gray text-vertus-white/40 font-bold uppercase tracking-wider text-[10px]">
@@ -375,7 +449,7 @@ const Admin: React.FC = () => {
                                 setIsEditingUser(true);
                               }}
                               title="Editar Usuário"
-                              className="p-2 text-vertus-white/50 hover:text-vertus-gold hover:bg-vertus-gray rounded-lg transition-colors"
+                              className="p-2 text-vertus-white/50 hover:text-vertus-gold hover:bg-vertus-gray rounded-lg transition-colors cursor-pointer"
                             >
                               <Edit3 className="w-4 h-4" />
                             </button>
@@ -383,7 +457,7 @@ const Admin: React.FC = () => {
                               <button 
                                 onClick={() => setUserToDelete(u)}
                                 title="Excluir Acesso"
-                                className="p-2 text-vertus-white/50 hover:text-red-400 hover:bg-red-400/10 rounded-lg transition-colors"
+                                className="p-2 text-vertus-white/50 hover:text-red-400 hover:bg-red-400/10 rounded-lg transition-colors cursor-pointer"
                               >
                                 <Trash2 className="w-4 h-4" />
                               </button>
@@ -421,24 +495,24 @@ const Admin: React.FC = () => {
                 className="w-full bg-vertus-card border border-vertus-gray focus:border-vertus-gold/50 rounded-xl py-2.5 pl-10 pr-4 text-xs sm:text-sm outline-none transition-all"
               />
             </div>
-            <div className="flex items-center gap-2">
+            <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto">
               <button 
                 onClick={() => setIsBulkImportOpen(true)}
-                className="px-4 py-2.5 rounded-xl border border-vertus-gold/30 hover:border-vertus-gold bg-vertus-gold/10 hover:bg-vertus-gold/20 text-vertus-gold font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer shrink-0"
+                className="px-3 sm:px-4 py-2.5 rounded-xl border border-vertus-gold/30 hover:border-vertus-gold bg-vertus-gold/10 hover:bg-vertus-gold/20 text-vertus-gold font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                 title="Importar dezenas de objeções via PDF (com IA), CSV ou JSON"
               >
-                <UploadCloud className="w-4 h-4" />
-                <span>Importar em Lote</span>
+                <UploadCloud className="w-4 h-4 shrink-0" />
+                <span className="truncate">Importar em Lote</span>
               </button>
               <button 
                 onClick={() => {
                   setEditingObjection({});
                   setIsEditingObjection(true);
                 }}
-                className="gold-gradient text-vertus-bg px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer shrink-0 shadow-md"
+                className="gold-gradient text-vertus-bg px-3 sm:px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer shadow-md"
               >
-                <Plus className="w-4 h-4" />
-                Nova Objeção
+                <Plus className="w-4 h-4 shrink-0" />
+                <span className="truncate">Nova Objeção</span>
               </button>
             </div>
           </div>
@@ -525,25 +599,25 @@ const Admin: React.FC = () => {
 
       {/* Tab: AI Training & Prompt */}
       {activeTab === 'ai' && (
-        <div className="space-y-6">
-          <div className="bg-vertus-card border border-vertus-gray rounded-2xl p-6 space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-vertus-gray">
+        <div className="space-y-4 sm:space-y-6">
+          <div className="bg-vertus-card border border-vertus-gray rounded-2xl p-4 sm:p-6 space-y-4 sm:space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-4 border-b border-vertus-gray">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-vertus-gold/15 text-vertus-gold border border-vertus-gold/30 flex items-center justify-center shrink-0">
-                  <Brain className="w-5 h-5" />
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-vertus-gold/15 text-vertus-gold border border-vertus-gold/30 flex items-center justify-center shrink-0">
+                  <Brain className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
                 <div>
-                  <h3 className="text-base sm:text-lg font-bold text-vertus-white">Diretrizes & Personalidade da IZA</h3>
-                  <p className="text-xs text-vertus-white/50">
+                  <h3 className="text-sm sm:text-lg font-bold text-vertus-white">Diretrizes & Personalidade da IZA</h3>
+                  <p className="text-[11px] sm:text-xs text-vertus-white/50">
                     Defina o comportamento, tom de voz e regras de resposta da inteligência de vendas.
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 w-full sm:w-auto">
                 <button
                   type="button"
                   onClick={handleResetPrompt}
-                  className="px-3 py-2 rounded-xl text-xs font-semibold bg-vertus-gray hover:bg-vertus-white/10 text-vertus-white/70 flex items-center gap-1.5 transition-colors"
+                  className="flex-1 sm:flex-initial justify-center px-3 py-2 rounded-xl text-xs font-semibold bg-vertus-gray hover:bg-vertus-white/10 text-vertus-white/70 flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   Padrão Vertus
@@ -552,10 +626,10 @@ const Admin: React.FC = () => {
                   type="button"
                   onClick={handleSavePrompt}
                   disabled={isSavingPrompt}
-                  className="gold-gradient text-vertus-bg px-5 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 hover:scale-[1.02] active:scale-[0.98] transition-all shadow-md cursor-pointer disabled:opacity-50"
+                  className="flex-1 sm:flex-initial justify-center gold-gradient text-vertus-bg px-4 sm:px-5 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1.5 sm:gap-2 hover:scale-[1.02] active:scale-[0.98] transition-all shadow-md cursor-pointer disabled:opacity-50"
                 >
                   <Save className="w-4 h-4" />
-                  {isSavingPrompt ? 'Salvando...' : 'Salvar Treinamento'}
+                  {isSavingPrompt ? 'Salvando...' : 'Salvar'}
                 </button>
               </div>
             </div>

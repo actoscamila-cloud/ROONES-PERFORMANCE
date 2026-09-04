@@ -632,10 +632,10 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ fullScreen = false }) => 
       </AnimatePresence>
 
       {/* LUXURY CONCIERGE COMMAND BAR: Iza Identity + Streamlined Mode Segment + High-Value Actions */}
-      <div className="bg-vertus-card/95 light:bg-white border-b border-vertus-gray/80 px-3.5 sm:px-5 py-2.5 sm:py-3 flex flex-wrap lg:flex-nowrap items-center justify-between gap-3 shrink-0">
+      <div className="bg-vertus-card/95 light:bg-white border-b border-vertus-gray/80 px-3 sm:px-5 py-2 sm:py-3 flex flex-nowrap items-center justify-between gap-2 sm:gap-3 shrink-0 overflow-x-auto scrollbar-none">
         
-        {/* 1. IZA'S PRESTIGE MENTOR IDENTITY */}
-        <div className="flex items-center gap-3 shrink-0">
+        {/* 1. IZA'S PRESTIGE MENTOR IDENTITY (Hidden on mobile as MobileHeader already displays it) */}
+        <div className="hidden sm:flex items-center gap-3 shrink-0">
           <div className="relative">
             <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-vertus-gold/25 via-vertus-card to-vertus-gold/10 border border-vertus-gold/40 flex items-center justify-center shadow-md light:bg-amber-50 light:border-amber-400">
               <Bot className="w-5 h-5 text-vertus-gold" />
@@ -658,7 +658,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ fullScreen = false }) => 
         </div>
 
         {/* 2. STREAMLINED SEGMENTED MODE SELECTOR */}
-        <div className="flex items-center p-1 bg-vertus-bg/90 light:bg-stone-200/90 rounded-2xl border border-vertus-gray/70 light:border-stone-300 max-w-full overflow-x-auto scrollbar-none">
+        <div className="flex items-center p-1 bg-vertus-bg/90 light:bg-stone-200/90 rounded-2xl border border-vertus-gray/70 light:border-stone-300 shrink-0">
           {IZA_MODES.map((m) => {
             const Icon = m.icon;
             const isActive = activeMode === m.id;
@@ -667,7 +667,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ fullScreen = false }) => 
                 key={m.id}
                 onClick={() => handleSwitchTab(m.id)}
                 className={clsx(
-                  "relative flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer whitespace-nowrap",
+                  "relative flex items-center gap-1 sm:gap-2 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all duration-200 cursor-pointer whitespace-nowrap",
                   isActive
                     ? "bg-vertus-card text-vertus-white shadow-sm border border-vertus-gold/30 light:bg-white light:text-stone-950 light:border-stone-300 light:shadow-md font-bold"
                     : "text-vertus-white/60 hover:text-vertus-white hover:bg-vertus-card/40 light:text-stone-600 light:hover:text-stone-900 light:hover:bg-white/70"
@@ -685,7 +685,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ fullScreen = false }) => 
         </div>
 
         {/* 3. CLEAN HIGH-VALUE ACTIONS */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 ml-auto lg:ml-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 ml-auto">
           <button
             onClick={() => fileInputRef.current?.click()}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-400 light:bg-emerald-50 light:hover:bg-emerald-100 light:border-emerald-400 light:text-emerald-900 text-xs font-semibold light:font-bold transition-all cursor-pointer shadow-sm active:scale-95"

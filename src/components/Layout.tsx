@@ -78,9 +78,7 @@ const Layout: React.FC = () => {
   return (
     <div className={clsx(
       "flex flex-col md:flex-row bg-vertus-bg relative text-vertus-white w-full max-w-full overflow-x-hidden",
-      isFullScreenPage 
-        ? "h-[100dvh] overflow-hidden md:min-h-screen md:overflow-visible" 
-        : "min-h-[100dvh]"
+      "h-[100dvh] overflow-hidden md:h-screen"
     )}>
       {/* Mobile Top Header */}
       <MobileHeader />
@@ -90,16 +88,16 @@ const Layout: React.FC = () => {
 
       {/* Main Content Area */}
       <main className={clsx(
-        "flex-1 min-w-0 w-full flex flex-col relative",
+        "flex-1 min-w-0 min-h-0 w-full flex flex-col relative",
         isFullScreenPage
-          ? "h-[calc(100dvh-57px-62px-env(safe-area-inset-bottom,0px))] md:h-screen pb-0 overflow-hidden"
-          : "pb-24 md:pb-8 overflow-y-auto overflow-x-hidden"
+          ? "overflow-hidden"
+          : "overflow-y-auto overflow-x-hidden"
       )}>
         <div className={clsx(
-          "flex-1 w-full max-w-7xl mx-auto flex flex-col min-w-0",
+          "flex-1 w-full max-w-7xl mx-auto flex flex-col min-w-0 min-h-0",
           isFullScreenPage 
             ? "p-0 sm:p-4 md:p-6 h-full" 
-            : "p-3 sm:p-5 md:p-6"
+            : "p-3 sm:p-5 md:p-6 pb-6 md:pb-8"
         )}>
           <Outlet />
         </div>

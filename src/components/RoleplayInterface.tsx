@@ -410,18 +410,18 @@ const RoleplayInterface: React.FC = () => {
       </AnimatePresence>
 
       {/* TOP HEADER: Clean, Dedicated Training Simulator */}
-      <div className="bg-vertus-card/90 light:bg-white border-b border-vertus-gray/60 light:border-stone-300 px-4 py-3 flex items-center justify-between gap-3 shrink-0">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 light:bg-amber-100 light:border-amber-300 light:text-amber-900">
+      <div className="bg-vertus-card/90 light:bg-white border-b border-vertus-gray/60 light:border-stone-300 px-3 sm:px-4 py-2 sm:py-3 flex items-center justify-between gap-2 sm:gap-3 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-2.5">
+          <div className="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 light:bg-amber-100 light:border-amber-300 light:text-amber-900 shrink-0">
             <UserCheck className="w-4 h-4" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-sm sm:text-base font-serif font-bold text-vertus-white">
-                Roleplay com a Iza
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <h2 className="text-xs sm:text-base font-serif font-bold text-vertus-white truncate max-w-[120px] sm:max-w-none">
+                Roleplay
               </h2>
-              <span className="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/30 light:bg-amber-100 light:text-amber-950 light:border-amber-300">
-                Simulador ao Vivo
+              <span className="text-[9px] sm:text-[10px] px-1.5 sm:px-2 py-0.5 rounded-full font-bold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/30 light:bg-amber-100 light:text-amber-950 light:border-amber-300 whitespace-nowrap">
+                Ao Vivo
               </span>
             </div>
             <p className="text-[11px] text-vertus-white/50 light:text-stone-600 hidden sm:block">
@@ -430,7 +430,7 @@ const RoleplayInterface: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button
             onClick={() => setIsExecutiveSummaryOpen(true)}
             disabled={messages.length <= 1}
