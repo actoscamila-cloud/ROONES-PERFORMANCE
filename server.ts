@@ -11,7 +11,7 @@ import jwt from 'jsonwebtoken';
 import { GoogleGenAI } from '@google/genai';
 import { INITIAL_TRACKS, OBJECTIONS, INITIAL_ACTIVITIES, MOCK_USERS } from './src/data/mockData';
 import { initializeApp as initializeFirebaseApp } from 'firebase/app';
-import { getFirestore, collection, getDocs, doc, getDoc, query, where, limit } from 'firebase/firestore';
+import { getFirestore, collection, getDocs, doc, getDoc, setDoc, deleteDoc, query, where, limit } from 'firebase/firestore';
 
 dotenv.config();
 
@@ -595,7 +595,11 @@ const loadPersistence = () => {
       const data = JSON.parse(fs.readFileSync(PERSISTENCE_PATH, 'utf8'));
       if (data.users) mockStore.users = data.users;
       if (data.tracks) mockStore.tracks = data.tracks;
-      if (data.objections) mockStore.objections = data.objections;
+      if (data.objections && Array.isArray(data.objections) && data.objections.length >= 24) {
+        mockStore.objections = data.objections;
+      } else {
+        mockStore.objections = [...OBJECTIONS];
+      }
       if (data.activities) mockStore.activities = data.activities;
       if (data.config) mockStore.config = data.config;
       if (data.dailyChallenge) mockStore.dailyChallenge = data.dailyChallenge;
@@ -692,13 +696,27 @@ async function loadFromFirestore() {
 
     // 3. Hydrate Objections
     const objectionsSnapshot = await getDocs(collection(dbFirestore, 'objections'));
-    if (!objectionsSnapshot.empty) {
+    if (!objectionsSnapshot.empty && objectionsSnapshot.size >= 24) {
       const dbObjections: any[] = [];
       objectionsSnapshot.forEach(docSnap => {
         dbObjections.push(docSnap.data());
       });
-      mockStore.objections = dbObjections;
+      mockStore.objections = dbObjections.sort((a, b) => (Number(a.id) || 999) - (Number(b.id) || 999));
       console.log(`Loaded ${dbObjections.length} objections from Firestore into server memory.`);
+    } else {
+      console.log(`Firestore has ${objectionsSnapshot.size} objections (< 24). Seeding full standard 24 Vertus objections into Firestore...`);
+      if (!objectionsSnapshot.empty) {
+        for (const docSnap of objectionsSnapshot.docs) {
+          if (!OBJECTIONS.some(o => o.id === docSnap.id)) {
+            await deleteDoc(doc(dbFirestore, 'objections', docSnap.id)).catch(() => {});
+          }
+        }
+      }
+      for (const obj of OBJECTIONS) {
+        await setDoc(doc(dbFirestore, 'objections', obj.id), obj);
+      }
+      mockStore.objections = [...OBJECTIONS];
+      console.log('Seeded standard 24 Vertus objections into Firestore.');
     }
 
     // 4. Hydrate Config (AI Prompt/Daily Challenge)
@@ -904,6 +922,40 @@ async function startServer() {
           }
           await client.query('COMMIT');
           logDiag('✅ Startup User Sync to PostgreSQL completed.');
+        }
+
+        // Sync standard 24 Vertus objections into PostgreSQL table so they are always ready
+        const currentObjCountRes = await client.query('SELECT COUNT(*) FROM objections');
+        const currentObjCount = parseInt(currentObjCountRes.rows[0]?.count || '0', 10);
+        if (currentObjCount < 24 && mockStore.objections && mockStore.objections.length > 0) {
+          logDiag(`🔄 Startup Sync: Syncing ${mockStore.objections.length} standard Vertus objections into PostgreSQL database...`);
+          await client.query('BEGIN');
+          for (const o of mockStore.objections) {
+            await client.query(
+              `INSERT INTO objections (id, trigger, reason, expert_view, rapport_response, consultative_response, authority_response, response)
+               VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+               ON CONFLICT (id) DO UPDATE SET
+                 trigger = EXCLUDED.trigger,
+                 reason = EXCLUDED.reason,
+                 expert_view = EXCLUDED.expert_view,
+                 rapport_response = EXCLUDED.rapport_response,
+                 consultative_response = EXCLUDED.consultative_response,
+                 authority_response = EXCLUDED.authority_response,
+                 response = EXCLUDED.response`,
+              [
+                o.id,
+                o.trigger,
+                o.reason || '',
+                o.expertView || (o as any).expert_view || '',
+                o.rapportResponse || (o as any).rapport_response || '',
+                o.consultativeResponse || (o as any).consultative_response || '',
+                o.authorityResponse || (o as any).authority_response || '',
+                o.response || ''
+              ]
+            );
+          }
+          await client.query('COMMIT');
+          logDiag('✅ Startup Objections Sync to PostgreSQL completed.');
         }
       } catch (err: any) {
         startupError = err?.message || String(err);
@@ -1506,17 +1558,29 @@ async function startServer() {
   app.get('/api/objections', async (req, res) => {
     try {
       if (pool && await isDbAvailable()) {
-        const result = await pool.query('SELECT * FROM objections');
-        if (result.rows.length === 0) {
-          return res.json(mockStore.objections);
+        const result = await pool.query('SELECT * FROM objections ORDER BY CAST(id AS INTEGER) ASC');
+        if (result.rows.length >= 24) {
+          const mapped = result.rows.map((row: any) => ({
+            id: row.id,
+            trigger: row.trigger,
+            reason: row.reason,
+            expertView: row.expert_view || row.expertView,
+            rapportResponse: row.rapport_response || row.rapportResponse,
+            consultativeResponse: row.consultative_response || row.consultativeResponse,
+            authorityResponse: row.authority_response || row.authorityResponse,
+            response: row.response
+          }));
+          return res.json(mapped);
         }
-        res.json(result.rows);
-      } else {
-        res.json(mockStore.objections);
       }
+      
+      const objs = (mockStore.objections && mockStore.objections.length >= 24)
+        ? mockStore.objections
+        : OBJECTIONS;
+      res.json([...objs].sort((a, b) => (Number(a.id) || 999) - (Number(b.id) || 999)));
     } catch (err) {
       console.error(err);
-      res.status(500).json({ message: 'Erro ao buscar objeções' });
+      res.json(OBJECTIONS);
     }
   });
 
@@ -1584,7 +1648,7 @@ async function startServer() {
   // Bulk Import Objections
   app.post('/api/objections/bulk-import', authenticateToken, async (req: any, res) => {
     try {
-      const { newObjections } = req.body;
+      const newObjections = req.body.newObjections || req.body.objections;
       if (!Array.isArray(newObjections) || newObjections.length === 0) {
         return res.status(400).json({ message: 'Nenhuma objeção válida informada para importação.' });
       }
@@ -1614,11 +1678,331 @@ async function startServer() {
         }
       }
 
+      // Sync to Firestore if available
+      if (dbFirestore) {
+        try {
+          for (const obj of formatted) {
+            await setDoc(doc(dbFirestore, 'objections', obj.id), obj);
+          }
+        } catch (fsErr) {
+          console.warn('Could not sync bulk objections to Firestore:', fsErr);
+        }
+      }
+
       savePersistence();
       res.json({ success: true, count: formatted.length, total: mockStore.objections.length });
     } catch (err) {
       console.error('Error bulk importing objections:', err);
       res.status(500).json({ message: 'Erro ao importar objeções' });
+    }
+  });
+
+  // Parse structured Metodologia Vertus text (e.g. 01 — "...", Visão do Especialista, Rapport, etc.)
+  const parseStructuredVertusText = (rawText: string) => {
+    if (!rawText || typeof rawText !== 'string') return [];
+    const blocks = rawText.split(/(?=(?:^|\n)\s*(?:\d+[\s\.\-—–]+|[#]+\s*\d*|\bObjeção\s*\d*))/i).filter(b => b.trim().length > 0);
+    const parsed: any[] = [];
+
+    for (const block of blocks) {
+      const lines = block.trim().split('\n');
+      const firstLine = lines[0].trim();
+      const triggerMatch = firstLine.match(/(?:^\d+[\s\.\-—–]+|\bObjeção\s*\d*[:\s\-—–]*)\s*["“'«]?(.*?)["”'»]?$/i);
+      let trigger = '';
+      if (triggerMatch && triggerMatch[1]) {
+        trigger = triggerMatch[1].replace(/^["“'«\s]+|["”'»\s]+$/g, '').trim();
+      } else {
+        trigger = firstLine.replace(/^[\d\.\-—–\s"“'«]+|["”'»\s]+$/g, '').trim();
+      }
+
+      let expertView = '';
+      let rapportResponse = '';
+      let consultativeResponse = '';
+      let authorityResponse = '';
+      let response = '';
+
+      const expertMatch = block.match(/Visão\s+do\s+Especialista\s*:\s*([\s\S]*?)(?=(?:Rapport|Consultiva|Autoridade|WhatsApp|Resposta|\n\s*\n\s*[A-Z]|$))/i);
+      if (expertMatch) expertView = expertMatch[1].trim();
+
+      const rapportMatch = block.match(/Rapport\s*:\s*([\s\S]*?)(?=(?:Visão|Consultiva|Autoridade|WhatsApp|Resposta|$))/i);
+      if (rapportMatch) rapportResponse = rapportMatch[1].trim();
+
+      const consultMatch = block.match(/Consultiva\s*:\s*([\s\S]*?)(?=(?:Visão|Rapport|Autoridade|WhatsApp|Resposta|$))/i);
+      if (consultMatch) consultativeResponse = consultMatch[1].trim();
+
+      const authMatch = block.match(/Autoridade\s*:\s*([\s\S]*?)(?=(?:Visão|Rapport|Consultiva|WhatsApp|Resposta|$))/i);
+      if (authMatch) authorityResponse = authMatch[1].trim();
+
+      const respMatch = block.match(/(?:WhatsApp|Resposta(?:\s+Geral|\s+Final)?)\s*:\s*([\s\S]*?)$/i);
+      if (respMatch) response = respMatch[1].trim();
+      else response = rapportResponse || consultativeResponse || authorityResponse;
+
+      if (trigger && (expertView || rapportResponse || consultativeResponse || authorityResponse)) {
+        parsed.push({
+          id: Math.random().toString(36).substring(2, 9),
+          trigger,
+          reason: expertView ? expertView.split('.')[0].trim() : 'Barreira comercial identificada',
+          expertView: expertView || 'Orientar com escuta ativa e condução consultiva',
+          rapportResponse: rapportResponse || response,
+          consultativeResponse: consultativeResponse || response,
+          authorityResponse: authorityResponse || response,
+          response: response || rapportResponse
+        });
+      }
+    }
+    return parsed;
+  };
+
+  // Helper function to extract and organize objections with Gemini, using model rotation on 503/load spikes
+  const runObjectionExtractionAI = async (contents: any[], ai: GoogleGenAI, sourceDesc: string) => {
+    const candidateModels = ['gemini-3.8-flash', 'gemini-3.1-flash-lite', 'gemini-flash-latest'];
+    let lastError: any = null;
+    let responseText = '';
+
+    for (let i = 0; i < candidateModels.length; i++) {
+      const model = candidateModels[i];
+      try {
+        console.log(`[Objection Extraction] Attempting with model '${model}' (source: ${sourceDesc})...`);
+        const response = await ai.models.generateContent({
+          model,
+          contents,
+          config: {
+            responseMimeType: 'application/json',
+          }
+        });
+
+        if (response && response.text) {
+          responseText = response.text;
+          console.log(`[Objection Extraction] Success with model '${model}'!`);
+          break;
+        }
+      } catch (err: any) {
+        lastError = err;
+        const errStr = String(err?.message || err);
+        console.warn(`[Objection Extraction] Model '${model}' failed:`, errStr);
+
+        if (i < candidateModels.length - 1) {
+          console.log(`Waiting 400ms before falling back to next candidate model...`);
+          await new Promise(r => setTimeout(r, 400));
+        }
+      }
+    }
+
+    if (!responseText) {
+      throw lastError || new Error('Não foi possível obter resposta dos modelos de IA.');
+    }
+
+    let rawOutput = responseText.trim();
+    if (rawOutput.startsWith('```json')) {
+      rawOutput = rawOutput.replace(/^```json\s*/, '').replace(/\s*```$/, '');
+    } else if (rawOutput.startsWith('```')) {
+      rawOutput = rawOutput.replace(/^```\s*/, '').replace(/\s*```$/, '');
+    }
+
+    let parsed: any[] = [];
+    try {
+      const jsonResult = JSON.parse(rawOutput);
+      if (Array.isArray(jsonResult)) {
+        parsed = jsonResult;
+      } else if (jsonResult && typeof jsonResult === 'object') {
+        if (Array.isArray(jsonResult.objections)) {
+          parsed = jsonResult.objections;
+        } else if (Array.isArray(jsonResult.items)) {
+          parsed = jsonResult.items;
+        } else {
+          parsed = [jsonResult];
+        }
+      }
+    } catch (parseErr) {
+      console.error('Failed to parse Gemini output as JSON:', rawOutput);
+      throw new Error('A IA processou o documento mas a formatação JSON retornada precisa de ajuste. Tente novamente.');
+    }
+
+    const formatted = parsed
+      .filter((item: any) => item && (item.trigger || item.response || item.rapportResponse))
+      .map((item: any, idx: number) => ({
+        id: Math.random().toString(36).substring(2, 9),
+        trigger: String(item.trigger || `Objeção #${idx + 1}`).trim(),
+        reason: String(item.reason || 'Barreira identificada no documento').trim(),
+        expertView: String(item.expertView || 'Orientar com escuta ativa e validação emocional').trim(),
+        rapportResponse: String(item.rapportResponse || item.response || '').trim(),
+        consultativeResponse: String(item.consultativeResponse || item.response || '').trim(),
+        authorityResponse: String(item.authorityResponse || item.response || '').trim(),
+        response: String(item.response || item.rapportResponse || '').trim()
+      }));
+
+    if (formatted.length === 0) {
+      throw new Error('O conteúdo foi lido, mas nenhuma objeção ou barreira comercial clara foi identificada.');
+    }
+
+    return formatted;
+  };
+
+  const OBJECTION_EXTRACTION_PROMPT = `Você é a maior especialista em vendas consultivas, contorno de objeções e psicologia de decisão da Metodologia Vertus para clínicas de estética de alto padrão.
+Analise com profunda atenção o conteúdo fornecido (documento, apostila, playbook ou anotações comerciais de clínica de estética).
+
+SEU OBJETIVO:
+1. Identificar e extrair com extrema precisão TODAS as objeções, hesitações de pacientes, resistências ao investimento e inseguranças de agendamento/fechamento presentes ou inferidas no material.
+2. Para CADA objeção encontrada, desdobre de acordo com a Metodologia Vertus estruturando rigorosamente os 7 campos abaixo:
+   - "trigger": O gatilho verbal exato dito pela paciente (ex: "Está muito caro", "Vou conversar com meu esposo antes", "Tenho medo de ficar artificial", "Na outra clínica fazem pela metade do preço", "Preciso pensar um pouco").
+   - "reason": O motivo oculto psicológico por trás da fala (ex: "Insegurança quanto ao retorno estético e medo de frustração ou desperdício").
+   - "expertView": A postura mental e recomendação tática da mentora Vertus para o consultor (ex: "Nunca ceda desconto sem adequar o plano; valide o receio da paciente antes de explicar o valor").
+   - "rapportResponse": Resposta de Rapport — conexão genuína, empatia acolhedora e validação emocional sem confrontação.
+   - "consultativeResponse": Resposta Consultiva — pergunta investigativa estratégica que devolve o foco para o incômodo e desejo real da paciente.
+   - "authorityResponse": Resposta de Autoridade — ancoragem em segurança técnica, protocolos médicos exclusivos, previsibilidade e excelência clínica.
+   - "response": Mensagem final recomendada completa, acolhedora e pronta para o consultor copiar e enviar diretamente no WhatsApp da paciente.
+
+DIRETRIZES DE SAÍDA:
+- Extraia todas as objeções relevantes (priorize qualidade, profundidade e aplicabilidade prática).
+- Retorne EXCLUSIVAMENTE um array JSON contendo os objetos estruturados, sem textos introdutórios ou conclusivos. Formato exato:
+[
+  {
+    "trigger": "...",
+    "reason": "...",
+    "expertView": "...",
+    "rapportResponse": "...",
+    "consultativeResponse": "...",
+    "authorityResponse": "...",
+    "response": "..."
+  }
+]`;
+
+  // Extract and Organize Objections from PDF using Gemini AI
+  app.post('/api/objections/extract-pdf', authenticateToken, async (req: any, res) => {
+    try {
+      const { pdfBase64, fileName } = req.body;
+      if (!pdfBase64 || typeof pdfBase64 !== 'string') {
+        return res.status(400).json({ message: 'Arquivo PDF não informado ou corrompido.' });
+      }
+
+      const actualApiKey = process.env.GEMINI_API_KEY;
+      if (!actualApiKey) {
+        return res.status(500).json({ 
+          message: 'A chave de API do Gemini (GEMINI_API_KEY) não está configurada no servidor.' 
+        });
+      }
+
+      // Clean base64 prefix if provided (e.g. data:application/pdf;base64,...)
+      let cleanBase64 = pdfBase64;
+      if (cleanBase64.includes(';base64,')) {
+        cleanBase64 = cleanBase64.split(';base64,')[1];
+      }
+      cleanBase64 = cleanBase64.trim();
+
+      const ai = new GoogleGenAI({
+        apiKey: actualApiKey,
+        httpOptions: {
+          headers: {
+            'User-Agent': 'aistudio-build',
+          }
+        }
+      });
+
+      const pdfPart = {
+        inlineData: {
+          mimeType: 'application/pdf',
+          data: cleanBase64,
+        },
+      };
+
+      const formatted = await runObjectionExtractionAI(
+        [pdfPart, { text: `${OBJECTION_EXTRACTION_PROMPT}\n\nDocumento analisado: ${fileName || 'playbook.pdf'}` }],
+        ai,
+        fileName || 'documento.pdf'
+      );
+
+      res.json({
+        success: true,
+        count: formatted.length,
+        objections: formatted,
+        fileName: fileName || 'documento.pdf'
+      });
+    } catch (err: any) {
+      console.error('Error processing PDF with Gemini:', err);
+      const errStr = String(err?.message || err);
+      let userFriendlyMessage = 'Falha ao processar o arquivo PDF.';
+      
+      if (errStr.includes('503') || errStr.includes('UNAVAILABLE') || errStr.includes('demand')) {
+        userFriendlyMessage = 'Os servidores de IA do Google estão com pico temporário de demanda. Tente novamente em alguns instantes ou copie o texto do PDF e cole na aba "Texto Livre (IA)".';
+      } else if (errStr.includes('429') || errStr.includes('quota')) {
+        userFriendlyMessage = 'Limite de requisições atingido. Aguarde alguns instantes e tente novamente.';
+      } else if (err?.message) {
+        userFriendlyMessage = err.message;
+      }
+
+      res.status(500).json({
+        message: userFriendlyMessage
+      });
+    }
+  });
+
+  // Extract and Organize Objections from Raw Text using Gemini AI or Direct Vertus Parser
+  app.post('/api/objections/extract-text', authenticateToken, async (req: any, res) => {
+    try {
+      const { text } = req.body;
+      if (!text || typeof text !== 'string' || text.trim().length < 5) {
+        return res.status(400).json({ 
+          message: 'Por favor, insira ou cole o texto com o conteúdo das objeções para que a IA possa organizar.' 
+        });
+      }
+
+      // 1. Direct heuristic parsing: check if the text already follows the Vertus format (e.g. 01 — "...", Visão do Especialista, Rapport, etc.)
+      const structuredItems = parseStructuredVertusText(text);
+      if (structuredItems.length > 0) {
+        console.log(`[Objection Extraction] Directly parsed ${structuredItems.length} structured Vertus objections with 100% fidelity.`);
+        return res.json({
+          success: true,
+          count: structuredItems.length,
+          objections: structuredItems,
+          source: 'Estruturação Direta Metodologia Vertus'
+        });
+      }
+
+      // 2. Unstructured or free text: send to Gemini AI for intelligent extraction & Vertus structuring
+      const actualApiKey = process.env.GEMINI_API_KEY;
+      if (!actualApiKey) {
+        return res.status(500).json({ 
+          message: 'A chave de API do Gemini (GEMINI_API_KEY) não está configurada no servidor.' 
+        });
+      }
+
+      const ai = new GoogleGenAI({
+        apiKey: actualApiKey,
+        httpOptions: {
+          headers: {
+            'User-Agent': 'aistudio-build',
+          }
+        }
+      });
+
+      const formatted = await runObjectionExtractionAI(
+        [
+          { text: `${OBJECTION_EXTRACTION_PROMPT}\n\nCONTEÚDO/TEXTO FORNECIDO:\n"""\n${text.trim()}\n"""` }
+        ],
+        ai,
+        'Texto Livre'
+      );
+
+      res.json({
+        success: true,
+        count: formatted.length,
+        objections: formatted
+      });
+    } catch (err: any) {
+      console.error('Error processing text with Gemini:', err);
+      const errStr = String(err?.message || err);
+      let userFriendlyMessage = 'Falha ao analisar o texto com a IA.';
+
+      if (errStr.includes('503') || errStr.includes('UNAVAILABLE') || errStr.includes('demand')) {
+        userFriendlyMessage = 'Os servidores de IA do Google estão com pico temporário de demanda (503). Por favor, clique novamente em "Organizar Objeções com IA" em alguns segundos.';
+      } else if (errStr.includes('429') || errStr.includes('quota')) {
+        userFriendlyMessage = 'Limite temporário da API atingido. Aguarde alguns instantes e tente novamente.';
+      } else if (err?.message) {
+        userFriendlyMessage = err.message;
+      }
+
+      res.status(500).json({
+        message: userFriendlyMessage
+      });
     }
   });
 

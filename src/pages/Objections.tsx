@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useData } from '../context/DataContext';
 import { useNavigate } from 'react-router-dom';
 import { 
@@ -11,12 +11,14 @@ import {
   Star, 
   Share2,
   X,
-  Volume2
+  Volume2,
+  UploadCloud
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { toast } from 'sonner';
 import { clsx } from 'clsx';
 import api from '../services/api';
+import BulkImportModal from '../components/BulkImportModal';
 
 const SYNONYM_MAP: Record<string, string[]> = {
   caro: ['preço', 'valor', 'dinheiro', 'orçamento', 'parcelar', 'desconto', 'condição', 'salgado', 'investimento', 'custo'],
@@ -26,22 +28,14 @@ const SYNONYM_MAP: Record<string, string[]> = {
   concorrente: ['outro', 'outra clínica', 'mais barato', 'promoção', 'orçamento menor']
 };
 
-const CATEGORIES = [
-  { label: 'Todos', value: 'all' },
-  { label: '⭐ Favoritas', value: 'fav' },
-  { label: '💰 Preço & Valor', value: 'caro' },
-  { label: '👥 Decisor Externo', value: 'marido' },
-  { label: '⏳ Tempo & Pensar', value: 'pensar' },
-  { label: '🛡️ Medo & Naturalidade', value: 'natural' }
-];
-
 const Objections: React.FC = () => {
-  const { objections } = useData();
+  const { objections, refreshData } = useData();
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
+  const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [copiedWhatsAppId, setCopiedWhatsAppId] = useState<string | null>(null);
-  const [activeCategory, setActiveCategory] = useState<string>('all');
+  const [filterMode, setFilterMode] = useState<'all' | 'fav'>('all');
   const [favorites, setFavorites] = useState<string[]>(() => {
     try {
       const saved = localStorage.getItem('vertus_fav_objections');
@@ -120,16 +114,19 @@ const Objections: React.FC = () => {
     });
   };
 
-  // Search filter with semantic expansions
-  const filteredObjections = objections.filter(obj => {
-    if (activeCategory === 'fav') {
-      return favorites.includes(obj.id);
-    }
+  // Sorted and filtered list: sorted numerically by ID (1..24)
+  const filteredObjections = useMemo(() => {
+    const sorted = [...objections].sort((a, b) => (Number(a.id) || 999) - (Number(b.id) || 999));
 
-    let searchTokens: string[] = [];
-    if (searchTerm.trim()) {
-      const words = searchTerm.toLowerCase().split(/\s+/);
-      searchTokens = [...words];
+    return sorted.filter(obj => {
+      if (filterMode === 'fav') {
+        if (!favorites.includes(obj.id)) return false;
+      }
+
+      if (!searchTerm.trim()) return true;
+
+      const words = searchTerm.toLowerCase().split(/\s+/).filter(Boolean);
+      let searchTokens: string[] = [...words];
       words.forEach(w => {
         Object.entries(SYNONYM_MAP).forEach(([key, syns]) => {
           if (w.includes(key) || syns.some(s => w.includes(s))) {
@@ -137,51 +134,49 @@ const Objections: React.FC = () => {
           }
         });
       });
-    }
 
-    // Category filter
-    if (activeCategory !== 'all') {
-      const categoryKeywords = SYNONYM_MAP[activeCategory] || [activeCategory];
-      const matchCategory = [obj.trigger, obj.response, obj.reason || '', obj.expertView || '']
-        .join(' ')
-        .toLowerCase();
-      const inCategory = categoryKeywords.some(kw => matchCategory.includes(kw)) || matchCategory.includes(activeCategory);
-      if (!inCategory) return false;
-    }
+      const searchableText = [
+        obj.trigger,
+        obj.response,
+        obj.reason || '',
+        obj.expertView || '',
+        obj.rapportResponse || '',
+        obj.consultativeResponse || '',
+        obj.authorityResponse || ''
+      ].join(' ').toLowerCase();
 
-    if (searchTokens.length === 0) return true;
-
-    const searchableText = [
-      obj.trigger,
-      obj.response,
-      obj.reason || '',
-      obj.expertView || '',
-      obj.rapportResponse || '',
-      obj.consultativeResponse || '',
-      obj.authorityResponse || ''
-    ].join(' ').toLowerCase();
-
-    return searchTokens.some(token => searchableText.includes(token));
-  });
+      return searchTokens.some(token => searchableText.includes(token));
+    });
+  }, [objections, filterMode, favorites, searchTerm]);
 
   return (
     <div className="w-full max-w-6xl mx-auto space-y-5 sm:space-y-6 md:space-y-8 min-w-0">
       {/* Header */}
-      <header className="space-y-1.5 min-w-0">
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-xl sm:text-2xl md:text-3xl font-serif font-bold tracking-tight text-vertus-white break-words">
-            Banco Estratégico de Objeções
-          </h1>
-          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-vertus-gold/15 text-vertus-gold border border-vertus-gold/30 uppercase tracking-wider shrink-0">
-            Metodologia Vertus
-          </span>
+      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 min-w-0">
+        <div className="space-y-1.5 min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-xl sm:text-2xl md:text-3xl font-serif font-bold tracking-tight text-vertus-white break-words">
+              Banco Estratégico de Objeções
+            </h1>
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-vertus-gold/15 text-vertus-gold border border-vertus-gold/30 uppercase tracking-wider shrink-0">
+              Metodologia Vertus
+            </span>
+          </div>
+          <p className="text-xs sm:text-sm text-vertus-white/50 leading-relaxed break-words">
+            Scripts estruturados nos 4 pilares: Rapport, Abordagem Consultiva, Autoridade Médica e Síntese Geral.
+          </p>
         </div>
-        <p className="text-xs sm:text-sm text-vertus-white/50 leading-relaxed break-words">
-          Scripts estruturados nos 4 pilares: Rapport, Abordagem Consultiva, Autoridade Médica e Síntese Geral.
-        </p>
+
+        <button
+          onClick={() => setIsImportModalOpen(true)}
+          className="gold-gradient text-vertus-bg px-4 py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-2 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer shadow-md shrink-0 self-start sm:self-auto"
+        >
+          <UploadCloud className="w-4 h-4" />
+          <span>Importar em Lote</span>
+        </button>
       </header>
 
-      {/* Search & Category Pills */}
+      {/* Search & Filter Bar */}
       <div className="space-y-3 w-full min-w-0">
         <div className="relative w-full max-w-xl">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-vertus-white/30" />
@@ -202,41 +197,44 @@ const Objections: React.FC = () => {
           )}
         </div>
 
-        {/* Categories Bar with safe horizontal scrolling */}
-        <div className="w-full min-w-0 overflow-hidden">
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-2 scrollbar-none touch-pan-x">
-            {CATEGORIES.map((cat) => {
-              const isSelected = activeCategory === cat.value;
-              const count = cat.value === 'fav' 
-                ? favorites.length 
-                : cat.value === 'all' 
-                  ? objections.length 
-                  : undefined;
+        {/* Filter Tabs: Lista única com opção de marcar as favoritas */}
+        <div className="flex items-center gap-2 pt-1">
+          <button
+            onClick={() => setFilterMode('all')}
+            className={clsx(
+              "px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center gap-2 shrink-0 active:scale-95",
+              filterMode === 'all'
+                ? "bg-vertus-gold text-vertus-bg shadow-sm font-bold scale-[1.02]"
+                : "bg-vertus-card border border-vertus-gray text-vertus-white/70 hover:border-vertus-gold/30 hover:text-vertus-white"
+            )}
+          >
+            <span>Todas as Objeções</span>
+            <span className={clsx(
+              "px-2 py-0.5 rounded-full text-[10px] font-bold",
+              filterMode === 'all' ? "bg-vertus-bg/25 text-vertus-bg" : "bg-vertus-gray text-vertus-white/60"
+            )}>
+              {objections.length}
+            </span>
+          </button>
 
-              return (
-                <button
-                  key={cat.value}
-                  onClick={() => setActiveCategory(cat.value)}
-                  className={clsx(
-                    "px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 shrink-0 active:scale-95",
-                    isSelected
-                      ? "bg-vertus-gold text-vertus-bg shadow-sm font-bold scale-[1.02]"
-                      : "bg-vertus-card border border-vertus-gray text-vertus-white/70 hover:border-vertus-gold/30 hover:text-vertus-white"
-                  )}
-                >
-                  <span>{cat.label}</span>
-                  {count !== undefined && (
-                    <span className={clsx(
-                      "px-1.5 py-0.2 rounded-full text-[9px] font-bold",
-                      isSelected ? "bg-vertus-bg/25 text-vertus-bg" : "bg-vertus-gray text-vertus-white/60"
-                    )}>
-                      {count}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
+          <button
+            onClick={() => setFilterMode('fav')}
+            className={clsx(
+              "px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center gap-2 shrink-0 active:scale-95",
+              filterMode === 'fav'
+                ? "bg-amber-400 text-vertus-bg shadow-sm font-bold scale-[1.02]"
+                : "bg-vertus-card border border-vertus-gray text-vertus-white/70 hover:border-amber-400/40 hover:text-amber-300"
+            )}
+          >
+            <Star className={clsx("w-3.5 h-3.5", filterMode === 'fav' ? "fill-vertus-bg" : "text-amber-400 fill-amber-400/40")} />
+            <span>Favoritas</span>
+            <span className={clsx(
+              "px-2 py-0.5 rounded-full text-[10px] font-bold",
+              filterMode === 'fav' ? "bg-vertus-bg/25 text-vertus-bg" : "bg-vertus-gray text-vertus-white/60"
+            )}>
+              {favorites.length}
+            </span>
+          </button>
         </div>
       </div>
 
@@ -259,7 +257,7 @@ const Objections: React.FC = () => {
                   <div className="space-y-1.5 min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="px-2 py-0.5 bg-vertus-gold/15 text-vertus-gold border border-vertus-gold/30 rounded text-[9px] font-bold uppercase tracking-wider shrink-0">
-                        Gatilho Verbal
+                        {obj.id && !isNaN(Number(obj.id)) ? `Objeção ${String(obj.id).padStart(2, '0')}` : 'Objeção'}
                       </span>
                       <h3 className="text-base sm:text-xl font-serif font-bold text-vertus-gold tracking-wide break-words">
                         "{obj.trigger}"
@@ -467,14 +465,45 @@ const Objections: React.FC = () => {
         </AnimatePresence>
 
         {filteredObjections.length === 0 && (
-          <div className="py-16 text-center space-y-3 bg-vertus-card/30 border border-dashed border-vertus-gray rounded-3xl">
-            <AlertCircle className="w-10 h-10 text-vertus-white/20 mx-auto" />
-            <p className="text-vertus-white/40 text-xs sm:text-sm font-medium">
-              Nenhuma objeção encontrada para a busca ou filtro selecionado.
-            </p>
+          <div className="py-14 text-center space-y-3 bg-vertus-card/30 border border-dashed border-vertus-gray rounded-3xl p-6">
+            {filterMode === 'fav' ? (
+              <>
+                <Star className="w-10 h-10 text-amber-400/40 mx-auto" />
+                <h4 className="text-vertus-white font-serif font-bold text-base">Nenhuma objeção favoritada ainda</h4>
+                <p className="text-vertus-white/50 text-xs sm:text-sm font-medium max-w-md mx-auto">
+                  Clique na estrela ⭐ no canto superior de qualquer uma das 24 objeções da Vertus para salvá-la como favorita e acessá-la rapidamente aqui.
+                </p>
+                <button
+                  onClick={() => setFilterMode('all')}
+                  className="mt-2 px-4 py-2 rounded-xl bg-vertus-gray hover:bg-vertus-gold hover:text-vertus-bg text-vertus-white text-xs font-semibold transition-all cursor-pointer inline-flex items-center gap-2"
+                >
+                  Ver Todas as {objections.length} Objeções
+                </button>
+              </>
+            ) : (
+              <>
+                <AlertCircle className="w-10 h-10 text-vertus-white/20 mx-auto" />
+                <p className="text-vertus-white/40 text-xs sm:text-sm font-medium">
+                  Nenhuma objeção encontrada para a busca "{searchTerm}".
+                </p>
+                <button
+                  onClick={() => setSearchTerm('')}
+                  className="mt-2 px-3 py-1.5 rounded-lg bg-vertus-gray text-vertus-white/70 hover:text-vertus-white text-xs font-medium transition-all"
+                >
+                  Limpar busca
+                </button>
+              </>
+            )}
           </div>
         )}
       </div>
+
+      {/* Bulk Import Modal */}
+      <BulkImportModal
+        isOpen={isImportModalOpen}
+        onClose={() => setIsImportModalOpen(false)}
+        onImportSuccess={() => refreshData()}
+      />
     </div>
   );
 };

@@ -425,7 +425,7 @@ const Admin: React.FC = () => {
               <button 
                 onClick={() => setIsBulkImportOpen(true)}
                 className="px-4 py-2.5 rounded-xl border border-vertus-gold/30 hover:border-vertus-gold bg-vertus-gold/10 hover:bg-vertus-gold/20 text-vertus-gold font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer shrink-0"
-                title="Importar dezenas de objeções via CSV ou JSON"
+                title="Importar dezenas de objeções via PDF (com IA), CSV ou JSON"
               >
                 <UploadCloud className="w-4 h-4" />
                 <span>Importar em Lote</span>

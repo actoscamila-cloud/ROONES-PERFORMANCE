@@ -111,7 +111,23 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const unsubObjections = onSnapshot(collection(db, 'objections'), (snapshot) => {
       const objectionsData = snapshot.docs.map(doc => doc.data() as Objection);
-      setObjections(objectionsData.sort((a, b) => a.id.localeCompare(b.id)));
+      if (objectionsData.length >= 24) {
+        setObjections(objectionsData.sort((a, b) => (Number(a.id) || 999) - (Number(b.id) || 999)));
+      } else {
+        // Guarantee all 24 Vertus standard objections are always present
+        const mergedMap = new Map<string, Objection>();
+        OBJECTIONS.forEach(o => mergedMap.set(o.id, o));
+        objectionsData.forEach(o => mergedMap.set(o.id, o));
+        const mergedList = Array.from(mergedMap.values()).sort((a, b) => (Number(a.id) || 999) - (Number(b.id) || 999));
+        setObjections(mergedList);
+
+        // Seed missing standard objections into Firestore
+        OBJECTIONS.forEach(o => {
+          if (!objectionsData.some(d => d.id === o.id)) {
+            setDoc(doc(db, 'objections', o.id), o).catch(() => {});
+          }
+        });
+      }
     }, (err) => {
       console.warn('Firestore Objections Listener Error:', err.message);
       setObjections(OBJECTIONS);
@@ -194,6 +210,20 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       } catch {
         // ignore storage parse errors
       }
+    }
+
+    try {
+      const objRes = await api.get('/objections');
+      if (Array.isArray(objRes.data) && objRes.data.length >= 24) {
+        setObjections(objRes.data.sort((a, b) => (Number(a.id) || 999) - (Number(b.id) || 999)));
+      } else if (Array.isArray(objRes.data) && objRes.data.length > 0) {
+        const mergedMap = new Map<string, Objection>();
+        OBJECTIONS.forEach(o => mergedMap.set(o.id, o));
+        objRes.data.forEach((o: any) => mergedMap.set(o.id, o));
+        setObjections(Array.from(mergedMap.values()).sort((a, b) => (Number(a.id) || 999) - (Number(b.id) || 999)));
+      }
+    } catch (objErr) {
+      console.warn('Could not fetch objections from server:', objErr);
     }
   };
 
