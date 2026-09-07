@@ -21,6 +21,7 @@ interface WhatsAppScriptCardProps {
   isSpeaking: boolean;
   onSpeak: () => void;
   onRefineTone?: (tone: string) => void;
+  onRetry?: () => void;
   isLatestAi?: boolean;
   isTyping?: boolean;
   activeMode?: string;
@@ -31,12 +32,15 @@ export const WhatsAppScriptCard: React.FC<WhatsAppScriptCardProps> = ({
   isSpeaking,
   onSpeak,
   onRefineTone,
+  onRetry,
   isLatestAi = false,
   isTyping = false,
   activeMode = 'whatsapp'
 }) => {
   const [copied, setCopied] = useState(false);
   const [isStrategyExpanded, setIsStrategyExpanded] = useState(true);
+
+  const isContingencyNotice = text.includes('Nota da Iza') || text.includes('pico de demanda') || text.includes('demanda temporária');
 
   const parsed = parseAiMessageParts(text);
 
@@ -74,6 +78,17 @@ export const WhatsAppScriptCard: React.FC<WhatsAppScriptCardProps> = ({
           </span>
 
           <div className="flex items-center gap-2">
+            {onRetry && isLatestAi && (
+              <button
+                onClick={onRetry}
+                className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-vertus-gold/15 border border-vertus-gold/40 text-vertus-gold hover:bg-vertus-gold/25 transition-all text-xs font-semibold cursor-pointer active:scale-95"
+                title="Reprocessar e gerar nova resposta via IA em tempo real"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Tentar Novamente</span>
+              </button>
+            )}
+
             <button
               onClick={onSpeak}
               className={clsx(

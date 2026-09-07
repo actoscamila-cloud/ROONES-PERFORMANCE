@@ -838,6 +838,13 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ fullScreen = false }) => 
                       isSpeaking={isSpeakingThis}
                       onSpeak={() => handleSpeak(msg.text, idx)}
                       onRefineTone={handleRefineTone}
+                      onRetry={() => {
+                        const lastUser = [...currentMessages].reverse().find(m => m.role === 'user');
+                        if (lastUser) {
+                          const cleanPrompt = lastUser.text.replace('\n\n[Imagem Anexada]', '');
+                          handleSend(cleanPrompt);
+                        }
+                      }}
                       isLatestAi={isLatestAi}
                       isTyping={isTyping}
                       activeMode={activeMode}
