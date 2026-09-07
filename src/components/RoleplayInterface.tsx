@@ -123,6 +123,16 @@ const RoleplayInterface: React.FC = () => {
   // Keep input and messages in view when virtual keyboard opens on mobile
   useVisualViewport(textareaRef, scrollRef);
 
+  // Auto-expand textarea vertically as user types (WhatsApp style, up to ~5 lines / 140px)
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    const scrollH = el.scrollHeight;
+    const newHeight = Math.min(Math.max(scrollH, 42), 140);
+    el.style.height = `${newHeight}px`;
+  }, [input]);
+
   // Voice recording for Roleplay practice
   const {
     isListening,
@@ -689,62 +699,68 @@ const RoleplayInterface: React.FC = () => {
             </div>
           )}
 
-          <div className="relative flex items-end gap-2 bg-vertus-card light:bg-white border border-vertus-gray light:border-stone-300 focus-within:border-amber-500/50 focus-within:light:border-amber-600 focus-within:light:ring-2 focus-within:light:ring-amber-500/20 rounded-2xl p-2 transition-all light:shadow-sm">
-            <textarea
-              ref={textareaRef}
-              id="roleplay-input"
-              name="roleplay-input"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onFocus={() => {
-                setTimeout(() => {
-                  if (scrollRef.current) {
-                    scrollRef.current.scrollTo({
-                      top: scrollRef.current.scrollHeight,
-                      behavior: 'smooth'
-                    });
+          <div className="flex items-end gap-2 sm:gap-3">
+            <div className="flex-1 min-w-0 flex items-end bg-vertus-card light:bg-white border border-vertus-gray/80 light:border-stone-300 focus-within:border-amber-500/60 focus-within:light:border-amber-600 focus-within:ring-1 focus-within:ring-amber-500/30 focus-within:light:ring-amber-500/20 rounded-2xl sm:rounded-3xl px-2 sm:px-3 py-1.5 sm:py-2 transition-all shadow-sm">
+              <textarea
+                ref={textareaRef}
+                id="roleplay-input"
+                name="roleplay-input"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onFocus={() => {
+                  setTimeout(() => {
+                    if (scrollRef.current) {
+                      scrollRef.current.scrollTo({
+                        top: scrollRef.current.scrollHeight,
+                        behavior: 'smooth'
+                      });
+                    }
+                  }, 250);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    handleSend();
                   }
-                }, 250);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                  e.preventDefault();
-                  handleSend();
-                }
-              }}
-              placeholder={isListening ? "Ouvindo sua resposta... fale no microfone..." : "Digite sua resposta ou grave com o microfone para falar com a paciente..."}
-              className="w-full bg-transparent text-xs sm:text-sm text-vertus-white light:text-stone-900 placeholder:text-vertus-white/30 light:placeholder:text-stone-400 outline-none resize-none min-h-[42px] max-h-[120px] px-2 py-1.5 custom-scrollbar font-sans"
-              rows={1}
-            />
+                }}
+                placeholder={isListening ? "Ouvindo sua fala no microfone..." : "Digite sua resposta ou grave por voz..."}
+                className="flex-1 bg-transparent text-[15px] sm:text-sm text-vertus-white light:text-stone-900 placeholder:text-vertus-white/35 light:placeholder:text-stone-400 outline-none resize-none min-h-[40px] max-h-[140px] px-2 sm:px-2.5 py-2 leading-relaxed custom-scrollbar font-sans"
+                rows={1}
+              />
 
-            {/* Gravar Áudio por Voz */}
-            <button
-              type="button"
-              onClick={handleToggleVoiceRecording}
-              className={clsx(
-                "p-2.5 rounded-xl transition-all shadow-md flex items-center justify-center shrink-0 cursor-pointer font-bold",
-                isListening
-                  ? "bg-red-500 text-white animate-pulse shadow-red-500/30 active:scale-95"
-                  : "bg-vertus-gray/80 hover:bg-amber-500/20 text-vertus-white/80 hover:text-amber-300 border border-vertus-gray/60 hover:border-amber-500/40 active:scale-95 light:bg-stone-100 light:border-stone-300 light:text-stone-700 light:hover:text-amber-900 light:hover:bg-amber-50"
-              )}
-              title={isListening ? "Parar gravação de voz" : "Simular por voz: Gravar sua fala para a paciente"}
-            >
-              {isListening ? <Square className="w-4 h-4 fill-current" /> : <Mic className="w-4 h-4" />}
-            </button>
+              {/* Gravar Áudio por Voz */}
+              <button
+                type="button"
+                onClick={handleToggleVoiceRecording}
+                className={clsx(
+                  "w-8 h-8 sm:w-9 sm:h-9 rounded-xl transition-all flex items-center justify-center shrink-0 active:scale-95 mb-0.5 cursor-pointer",
+                  isListening
+                    ? "bg-red-500 text-white shadow-[0_0_12px_rgba(239,68,68,0.6)] animate-pulse"
+                    : "text-vertus-white/40 hover:text-amber-400 hover:bg-vertus-white/5 light:text-stone-400 light:hover:text-amber-800 light:hover:bg-stone-100"
+                )}
+                title={isListening ? "Parar gravação de voz" : "Simular por voz: Gravar fala"}
+              >
+                {isListening ? <Square className="w-4 h-4 fill-current" /> : <Mic className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />}
+              </button>
+            </div>
 
+            {/* WhatsApp-Style Circular Action / Send Button */}
             <button 
               type="button"
               onClick={() => handleSend()} 
               disabled={!input.trim() || isTyping}
               className={clsx(
-                "p-2.5 rounded-xl transition-all shadow-md flex items-center justify-center shrink-0 cursor-pointer font-bold",
+                "w-11 h-11 sm:w-12 sm:h-12 rounded-full transition-all flex items-center justify-center shrink-0 shadow-md",
                 input.trim() && !isTyping 
-                  ? "bg-amber-500 hover:bg-amber-400 text-vertus-bg light:bg-amber-600 light:text-white light:hover:bg-amber-700 active:scale-95 shadow-amber-500/20 light:shadow-sm" 
-                  : "bg-vertus-gray light:bg-stone-200 text-vertus-white/20 light:text-stone-400 cursor-not-allowed"
+                  ? "bg-amber-500 hover:bg-amber-400 text-vertus-bg light:bg-amber-600 light:text-white hover:scale-105 active:scale-95 cursor-pointer font-bold shadow-amber-500/25 light:shadow-amber-600/30" 
+                  : "bg-vertus-card/80 light:bg-stone-200 border border-vertus-gray/60 light:border-stone-300 text-vertus-white/20 light:text-stone-400 cursor-not-allowed"
               )}
               title="Enviar resposta para a paciente"
             >
-              <Send className="w-4 h-4" />
+              <Send className={clsx(
+                "w-4 h-4 sm:w-5 sm:h-5 transition-transform",
+                input.trim() && !isTyping ? "translate-x-0.5" : ""
+              )} />
             </button>
           </div>
 

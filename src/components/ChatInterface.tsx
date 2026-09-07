@@ -235,6 +235,17 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ fullScreen = false }) => 
   // Keep input and recent messages visible when virtual keyboard opens on mobile
   useVisualViewport(textareaRef, scrollRef);
 
+  // Auto-expand textarea vertically as user types (WhatsApp style, up to ~5 lines / 140px)
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    const scrollH = el.scrollHeight;
+    // Base height 42px for single line, up to 140px for multi-line
+    const newHeight = Math.min(Math.max(scrollH, 42), 140);
+    el.style.height = `${newHeight}px`;
+  }, [input]);
+
   const currentModeConfig = IZA_MODES.find(m => m.id === activeMode) || IZA_MODES[0];
   const currentMessages: ChatMessage[] = conversations[activeMode] && conversations[activeMode].length > 0 
     ? conversations[activeMode] 
@@ -874,9 +885,9 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ fullScreen = false }) => 
             </div>
           )}
 
-          {/* Suggested Prompts tailored for the active Tab */}
+          {/* Suggested Prompts tailored for the active Tab (desktop only, hidden on mobile for clean focused screen) */}
           {currentMessages.length <= 1 && (
-            <div className="pt-4 space-y-2">
+            <div className="hidden md:block pt-4 space-y-2">
               <p className="text-[10px] text-vertus-white/40 light:text-stone-600 uppercase tracking-widest font-bold px-1">
                 Sugestões Rápidas • {currentModeConfig.tabTitle}
               </p>
@@ -898,7 +909,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ fullScreen = false }) => 
       </div>
 
       {/* Input Area */}
-      <div className="p-3 sm:p-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-vertus-bg/90 light:bg-[#F4F0E8] backdrop-blur-md border-t border-vertus-gray/60 light:border-stone-300 shrink-0">
+      <div className="p-2 sm:p-3 md:p-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] bg-vertus-bg/95 light:bg-[#F4F0E8] backdrop-blur-md border-t border-vertus-gray/60 light:border-stone-300 shrink-0 z-20">
         <div className="w-full max-w-5xl xl:max-w-6xl mx-auto space-y-2">
           {/* Active Voice Listening Banner */}
           {isListening && (
@@ -968,36 +979,11 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ fullScreen = false }) => 
             </div>
           )}
 
-          <div className="relative flex items-end gap-2 bg-vertus-card light:bg-white border border-vertus-gray light:border-stone-300 focus-within:border-vertus-gold/50 focus-within:light:border-amber-600 focus-within:light:ring-2 focus-within:light:ring-amber-500/20 rounded-2xl p-2 transition-all light:shadow-sm">
-            <textarea
-              ref={textareaRef}
-              id="chat-input"
-              name="chat-input"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onFocus={() => {
-                setTimeout(() => {
-                  if (scrollRef.current) {
-                    scrollRef.current.scrollTo({
-                      top: scrollRef.current.scrollHeight,
-                      behavior: 'smooth'
-                    });
-                  }
-                }, 250);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                  e.preventDefault();
-                  handleSend();
-                }
-              }}
-              onPaste={handlePaste}
-              placeholder={isListening ? "Ouvindo você..." : currentModeConfig.placeholder}
-              className="w-full bg-transparent text-xs sm:text-sm text-vertus-white light:text-stone-900 placeholder:text-vertus-white/30 light:placeholder:text-stone-400 outline-none resize-none min-h-[38px] max-h-[120px] px-2 py-1.5 custom-scrollbar font-sans"
-              rows={1}
-            />
-
-            <div className="flex items-center gap-1 shrink-0 pb-0.5">
+          {/* WhatsApp-Style Dynamic Auto-Expanding Input Bar */}
+          <div className="flex items-end gap-2 sm:gap-3">
+            {/* Main Input Pill (Auto-expands vertically showing 3+ lines cleanly as user types) */}
+            <div className="flex-1 min-w-0 flex items-end bg-vertus-card light:bg-white border border-vertus-gray/80 light:border-stone-300 focus-within:border-vertus-gold/60 focus-within:light:border-amber-600 focus-within:ring-1 focus-within:ring-vertus-gold/30 focus-within:light:ring-amber-500/20 rounded-2xl sm:rounded-3xl px-2 sm:px-3 py-1.5 sm:py-2 transition-all shadow-sm">
+              {/* Attachment Button */}
               <input 
                 type="file" 
                 ref={fileInputRef} 
@@ -1009,51 +995,85 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ fullScreen = false }) => 
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 className={clsx(
-                  "w-9 h-9 sm:w-10 sm:h-10 rounded-xl transition-all flex items-center justify-center shrink-0 active:scale-95",
+                  "w-8 h-8 sm:w-9 sm:h-9 rounded-xl transition-all flex items-center justify-center shrink-0 active:scale-95 mb-0.5 cursor-pointer",
                   attachedImage 
-                    ? "bg-vertus-gold/20 text-vertus-gold light:bg-amber-100 light:text-amber-900" 
-                    : "text-vertus-white/40 hover:text-vertus-gold hover:bg-vertus-white/5 light:text-stone-500 light:hover:text-amber-800 light:hover:bg-stone-100"
+                    ? "bg-emerald-500/20 text-emerald-400 light:bg-emerald-100 light:text-emerald-800 ring-1 ring-emerald-500/40" 
+                    : "text-vertus-white/40 hover:text-vertus-gold hover:bg-vertus-white/5 light:text-stone-400 light:hover:text-amber-800 light:hover:bg-stone-100"
                 )}
-                title="Anexar print ou imagem de conversa"
+                title="Anexar print ou imagem de conversa do WhatsApp"
               >
-                <ImageIcon className="w-4 h-4" />
+                <ImageIcon className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
               </button>
 
+              {/* Dynamic Auto-Expanding Textarea */}
+              <textarea
+                ref={textareaRef}
+                id="chat-input"
+                name="chat-input"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onFocus={() => {
+                  setTimeout(() => {
+                    if (scrollRef.current) {
+                      scrollRef.current.scrollTo({
+                        top: scrollRef.current.scrollHeight,
+                        behavior: 'smooth'
+                      });
+                    }
+                  }, 250);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    handleSend();
+                  }
+                }}
+                onPaste={handlePaste}
+                placeholder={isListening ? "Ouvindo você... Fale sua dúvida" : "Compartilhe a dúvida ou situação da paciente..."}
+                className="flex-1 bg-transparent text-[15px] sm:text-sm text-vertus-white light:text-stone-900 placeholder:text-vertus-white/35 light:placeholder:text-stone-400 outline-none resize-none min-h-[40px] max-h-[140px] px-2 sm:px-2.5 py-2 leading-relaxed custom-scrollbar font-sans"
+                rows={1}
+              />
+
+              {/* Speech-To-Text / Microphone Button */}
               {isSpeechSupported && (
                 <button
                   type="button"
                   onClick={handleToggleVoiceRecording}
                   className={clsx(
-                    "w-9 h-9 sm:w-10 sm:h-10 rounded-xl transition-all flex items-center justify-center shrink-0 active:scale-95",
+                    "w-8 h-8 sm:w-9 sm:h-9 rounded-xl transition-all flex items-center justify-center shrink-0 active:scale-95 mb-0.5 cursor-pointer",
                     isListening
-                      ? "bg-red-500 text-white shadow-[0_0_14px_rgba(239,68,68,0.6)] animate-pulse cursor-pointer"
-                      : "text-vertus-white/40 hover:text-vertus-gold hover:bg-vertus-white/5 light:text-stone-500 light:hover:text-amber-800 light:hover:bg-stone-100 cursor-pointer"
+                      ? "bg-red-500 text-white shadow-[0_0_12px_rgba(239,68,68,0.6)] animate-pulse"
+                      : "text-vertus-white/40 hover:text-vertus-gold hover:bg-vertus-white/5 light:text-stone-400 light:hover:text-amber-800 light:hover:bg-stone-100"
                   )}
                   title={isListening ? "Parar gravação de voz" : "Falar com a Iza por voz"}
                 >
                   {isListening ? (
                     <Square className="w-4 h-4 fill-current" />
                   ) : (
-                    <Mic className="w-4 h-4" />
+                    <Mic className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
                   )}
                 </button>
               )}
-              
-              <button 
-                type="button"
-                onClick={() => handleSend()} 
-                disabled={(!input.trim() && !attachedImage) || isTyping}
-                className={clsx(
-                  "w-9 h-9 sm:w-10 sm:h-10 rounded-xl transition-all shadow-md flex items-center justify-center shrink-0",
-                  (input.trim() || attachedImage) && !isTyping 
-                    ? "bg-vertus-gold text-vertus-bg light:text-white hover:scale-105 active:scale-95 cursor-pointer font-bold light:shadow-sm" 
-                    : "bg-vertus-gray light:bg-stone-200 text-vertus-white/20 light:text-stone-400 cursor-not-allowed"
-                )}
-                title="Enviar mensagem"
-              >
-                <Send className="w-4 h-4" />
-              </button>
             </div>
+
+            {/* WhatsApp-Style Circular Action / Send Button */}
+            <button 
+              type="button"
+              onClick={() => handleSend()} 
+              disabled={(!input.trim() && !attachedImage) || isTyping}
+              className={clsx(
+                "w-11 h-11 sm:w-12 sm:h-12 rounded-full transition-all flex items-center justify-center shrink-0 shadow-md",
+                (input.trim() || attachedImage) && !isTyping 
+                  ? "bg-vertus-gold text-vertus-bg light:bg-amber-600 light:text-white hover:scale-105 active:scale-95 cursor-pointer font-bold shadow-vertus-gold/25 light:shadow-amber-600/30" 
+                  : "bg-vertus-card/80 light:bg-stone-200 border border-vertus-gray/60 light:border-stone-300 text-vertus-white/20 light:text-stone-400 cursor-not-allowed"
+              )}
+              title="Enviar mensagem para Iza"
+            >
+              <Send className={clsx(
+                "w-4 h-4 sm:w-5 sm:h-5 transition-transform",
+                (input.trim() || attachedImage) && !isTyping ? "translate-x-0.5 text-vertus-bg light:text-white" : ""
+              )} />
+            </button>
           </div>
         </div>
       </div>
