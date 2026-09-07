@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { toast } from 'sonner';
+import { triggerHaptic } from '../utils/haptics';
 
 interface UseSpeechToTextOptions {
   lang?: string;
@@ -40,6 +41,7 @@ export function useSpeechToText(options: UseSpeechToTextOptions = {}): UseSpeech
 
   const stopListening = useCallback(() => {
     isManuallyStoppedRef.current = true;
+    triggerHaptic('light');
     if (recognitionRef.current) {
       try {
         recognitionRef.current.stop();
@@ -62,6 +64,8 @@ export function useSpeechToText(options: UseSpeechToTextOptions = {}): UseSpeech
       return;
     }
 
+    triggerHaptic('medium');
+
     // Stop any existing instance
     if (recognitionRef.current) {
       try {
@@ -80,6 +84,7 @@ export function useSpeechToText(options: UseSpeechToTextOptions = {}): UseSpeech
       const recognition = new SpeechRecognitionConstructor();
 
       recognition.lang = lang;
+      // On iOS Safari, continuous=true may fail early or drop out; using continuous if supported
       recognition.continuous = continuous;
       recognition.interimResults = interimResults;
       recognition.maxAlternatives = 1;
@@ -103,6 +108,7 @@ export function useSpeechToText(options: UseSpeechToTextOptions = {}): UseSpeech
         }
 
         if (finalChunk) {
+          triggerHaptic('light');
           setTranscript(prev => {
             const updated = (prev + ' ' + finalChunk).trim();
             if (onFinalResult) {
@@ -118,7 +124,7 @@ export function useSpeechToText(options: UseSpeechToTextOptions = {}): UseSpeech
         console.warn('Speech recognition error:', event.error);
         if (event.error === 'not-allowed') {
           setError('Permissão de microfone negada. Permita o acesso nas configurações do navegador.');
-          toast.error('Permissão de microfone necessária para simular por voz.');
+          toast.error('Permissão de microfone necessária para falar com a Iza.');
         } else if (event.error === 'no-speech') {
           // Normal timeout if user paused talking
         } else if (event.error !== 'aborted') {
@@ -129,7 +135,7 @@ export function useSpeechToText(options: UseSpeechToTextOptions = {}): UseSpeech
 
       recognition.onend = () => {
         if (!isManuallyStoppedRef.current && continuous) {
-          // If continuous was expected and not aborted, we can stay stopped or restart if needed
+          // If stopped unexpectedly on mobile while still marked listening, allow graceful finish
         }
         setIsListening(false);
       };

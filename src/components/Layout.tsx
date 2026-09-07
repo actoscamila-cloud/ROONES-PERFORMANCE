@@ -97,7 +97,7 @@ const Layout: React.FC = () => {
           "flex-1 w-full max-w-7xl mx-auto flex flex-col min-w-0 min-h-0",
           isFullScreenPage 
             ? "p-0 sm:p-4 md:p-6 h-full" 
-            : "p-3 sm:p-5 md:p-6 pb-6 md:pb-8"
+            : "p-3 sm:p-5 md:p-6 pb-28 md:pb-8"
         )}>
           <Outlet />
         </div>

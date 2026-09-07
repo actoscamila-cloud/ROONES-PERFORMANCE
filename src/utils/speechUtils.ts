@@ -405,7 +405,15 @@ async function tryCloudTts(
     }
   }
 
-  // 2. Busca no servidor se não estiver no cache
+  // Se estiver offline ou rede indisponível, faz fallback imediato para voz nativa
+  if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    return false;
+  }
+
+  // 2. Busca no servidor se não estiver no cache com timeout para não travar em rede móvel
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timeoutId = controller ? setTimeout(() => controller.abort(), 3200) : null;
+
   try {
     const res = await fetch('/api/ai/tts', {
       method: 'POST',
@@ -413,11 +421,14 @@ async function tryCloudTts(
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${token}`
       },
+      signal: controller?.signal,
       body: JSON.stringify({
         text,
         tone
       })
     });
+
+    if (timeoutId) clearTimeout(timeoutId);
 
     if (!res.ok) {
       return false;
@@ -453,7 +464,8 @@ async function tryCloudTts(
     await audio.play();
     return true;
   } catch (err) {
-    console.warn('Cloud TTS não disponível ou falhou, acionando síntese nativa otimizada:', err);
+    if (timeoutId) clearTimeout(timeoutId);
+    console.warn('Cloud TTS não disponível ou demorou além do limite de rede, acionando síntese nativa:', err);
     return false;
   }
 }

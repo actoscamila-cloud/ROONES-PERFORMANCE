@@ -1777,7 +1777,7 @@ async function startServer() {
 
   // Helper function to extract and organize objections with Gemini, using model rotation on 503/load spikes
   const runObjectionExtractionAI = async (contents: any[], ai: GoogleGenAI, sourceDesc: string) => {
-    const candidateModels = ['gemini-3.8-flash', 'gemini-3.1-flash-lite', 'gemini-flash-latest'];
+    const candidateModels = ['gemini-3.8-flash', 'gemini-flash-latest'];
     let lastError: any = null;
     let responseText = '';
 
@@ -2235,11 +2235,14 @@ DIRETRIZES DE SAÍDA:
       
       // Find the index of the first user message
       const firstUserIndex = messages.findIndex((m: any) => m.role === 'user');
-      const chatMessages = firstUserIndex !== -1 ? messages.slice(firstUserIndex) : messages;
+      const allChatMessages = firstUserIndex !== -1 ? messages.slice(firstUserIndex) : messages;
+
+      // Keep recent conversational context agile and low-latency for mobile: last 10 messages
+      const chatMessages = allChatMessages.length > 10 ? allChatMessages.slice(-10) : allChatMessages;
 
       // Map messages and merge contiguous same-role messages while preserving image attachments
       const formattedContents: any[] = [];
-      chatMessages.forEach((m: any) => {
+      chatMessages.forEach((m: any, index: number) => {
         // Normalize role to 'user' or 'model'
         const role = m.role === 'user' ? 'user' : 'model';
 
@@ -2248,7 +2251,8 @@ DIRETRIZES DE SAÍDA:
         if (m.text) {
           currentParts.push({ text: m.text });
         }
-        if (m.image) {
+        // Only include heavy image base64 if it's within the last 2 messages to minimize payload & latency on mobile
+        if (m.image && index >= chatMessages.length - 2) {
           const parsed = parseDataUrl(m.image);
           if (parsed) {
             currentParts.push({
@@ -2295,10 +2299,10 @@ DIRETRIZES DE SAÍDA:
       const contents = formattedContents.length > 0 ? formattedContents : [{ role: 'user', parts: [{ text: 'Olá' }] }];
 
       let response: any = null;
-      // gemini-3.1-flash-lite is the fastest and has highest availability without 503 demand spikes
-      const candidateModels = ["gemini-3.1-flash-lite", "gemini-3.8-flash", "gemini-flash-latest"];
+      // gemini-3.8-flash provides fast, high-quality responses with fallback to gemini-flash-latest
+      const candidateModels = ["gemini-3.8-flash", "gemini-flash-latest"];
       let attempts = 0;
-      const maxAttempts = 4;
+      const maxAttempts = 3;
       let lastErr: any = null;
 
       while (attempts < maxAttempts) {
@@ -2310,7 +2314,9 @@ DIRETRIZES DE SAÍDA:
             model: modelToUse,
             contents,
             config: {
-              systemInstruction: systemContext
+              systemInstruction: systemContext,
+              maxOutputTokens: 1024,
+              temperature: 0.7
             }
           });
           
@@ -2332,7 +2338,7 @@ DIRETRIZES DE SAÍDA:
                                      errMessageText.includes("UNAVAILABLE") || 
                                      errMessageText.includes("busy");
             
-            const waitTime = isTransientError ? 400 * attempts : 1000 * attempts;
+            const waitTime = isTransientError ? 300 * attempts : 700 * attempts;
             console.log(`Waiting ${waitTime}ms before attempt ${attempts + 1}...`);
             await new Promise(resolve => setTimeout(resolve, waitTime));
           }

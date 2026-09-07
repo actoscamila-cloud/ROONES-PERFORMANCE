@@ -22,7 +22,8 @@ import {
   VolumeX, 
   RotateCcw,
   Sliders,
-  Camera
+  Camera,
+  Square
 } from 'lucide-react';
 import { clsx } from 'clsx';
 import ReactMarkdown from 'react-markdown';
@@ -34,7 +35,9 @@ import api from '../services/api';
 import { toast } from 'sonner';
 import { extractSuggestedMessage } from '../utils/textUtils';
 import { speakIzaText, stopIzaSpeech, getSpeechSpeed, cycleSpeechSpeed } from '../utils/speechUtils';
+import { useSpeechToText } from '../hooks/useSpeechToText';
 import { useVisualViewport } from '../hooks/useVisualViewport';
+import { triggerHaptic } from '../utils/haptics';
 import { WhatsAppScriptCard } from './WhatsAppScriptCard';
 
 export type IzaMode = 'whatsapp' | 'audio' | 'deep';
@@ -200,6 +203,30 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ fullScreen = false }) => 
   const [voiceSpeed, setVoiceSpeed] = useState<number>(() => getSpeechSpeed());
   const [isVoiceSettingsOpen, setIsVoiceSettingsOpen] = useState(false);
 
+  // Mobile Voice Recognition for fast audio interaction with Iza
+  const {
+    isListening,
+    startListening,
+    stopListening,
+    resetTranscript,
+    isSupported: isSpeechSupported
+  } = useSpeechToText({
+    onFinalResult: (transcriptChunk) => {
+      setInput(prev => {
+        const trimmed = prev.trim();
+        return trimmed ? `${trimmed} ${transcriptChunk}` : transcriptChunk;
+      });
+    }
+  });
+
+  const handleToggleVoiceRecording = () => {
+    if (isListening) {
+      stopListening();
+    } else {
+      startListening();
+    }
+  };
+
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -357,6 +384,12 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ fullScreen = false }) => 
   };
 
   const handleSend = async (customText?: string) => {
+    if (isListening) {
+      stopListening();
+      resetTranscript();
+    }
+    triggerHaptic('medium');
+
     const textToSend = customText || input;
     if (!textToSend.trim() && !attachedImage) return;
 
@@ -401,6 +434,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ fullScreen = false }) => 
       if (user) {
         saveChatSession(user.id, finalMessages, activeMode);
       }
+      triggerHaptic('light');
     } catch (error: any) {
       console.error('AI Error:', error);
       let serverMessage = error.response?.data?.message;
@@ -443,6 +477,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ fullScreen = false }) => 
 
   // Copy ONLY the suggested message/script to forward, stripped of internal explanations
   const handleCopySuggestedMessage = (fullText: string, index: number) => {
+    triggerHaptic('success');
     const textToSend = extractSuggestedMessage(fullText);
     navigator.clipboard.writeText(textToSend);
     setCopiedIndex(index);
@@ -455,6 +490,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ fullScreen = false }) => 
       toast.error('Navegador não suporta reprodução de voz.');
       return;
     }
+    triggerHaptic('light');
     if (speakingIndex === index) {
       stopIzaSpeech();
       setSpeakingIndex(null);
@@ -480,6 +516,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ fullScreen = false }) => 
 
   const handleRefineTone = (tone: 'formal' | 'acolhedor' | 'direto' | 'alternativa') => {
     if (isTyping) return;
+    triggerHaptic('selection');
     let prompt = '';
     if (tone === 'formal') {
       prompt = 'Iza, por favor reescreva a resposta anterior em um tom mais formal, sóbrio e executivo, com foco em autoridade clínica.';
@@ -854,8 +891,23 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ fullScreen = false }) => 
       </div>
 
       {/* Input Area */}
-      <div className="p-3 sm:p-4 bg-vertus-bg/90 light:bg-[#F4F0E8] backdrop-blur-md border-t border-vertus-gray/60 light:border-stone-300 shrink-0">
+      <div className="p-3 sm:p-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-vertus-bg/90 light:bg-[#F4F0E8] backdrop-blur-md border-t border-vertus-gray/60 light:border-stone-300 shrink-0">
         <div className="w-full max-w-5xl xl:max-w-6xl mx-auto space-y-2">
+          {/* Active Voice Listening Banner */}
+          {isListening && (
+            <div className="flex items-center gap-2 px-3 py-2 bg-red-500/10 border border-red-500/30 rounded-xl text-xs text-red-400 light:text-red-700 light:bg-red-50 light:border-red-300 animate-in fade-in duration-200">
+              <span className="w-2 h-2 rounded-full bg-red-500 animate-ping shrink-0" />
+              <span className="font-medium truncate">Ouvindo você... Fale sua dúvida ou objeção com a paciente.</span>
+              <button
+                type="button"
+                onClick={stopListening}
+                className="ml-auto text-[11px] font-bold px-2 py-0.5 rounded bg-red-500/20 hover:bg-red-500/30 light:bg-red-200 light:text-red-900 transition-colors shrink-0 cursor-pointer"
+              >
+                Concluir
+              </button>
+            </div>
+          )}
+
           {/* Image Attachment Preview & Strategic WhatsApp Analysis */}
           {attachedImage && (
             <div className="p-3 bg-vertus-card/90 light:bg-white border border-emerald-500/30 light:border-emerald-400 rounded-2xl space-y-2.5 shadow-lg light:shadow-md animate-in fade-in zoom-in-95 duration-200">
@@ -933,7 +985,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ fullScreen = false }) => 
                 }
               }}
               onPaste={handlePaste}
-              placeholder={currentModeConfig.placeholder}
+              placeholder={isListening ? "Ouvindo você..." : currentModeConfig.placeholder}
               className="w-full bg-transparent text-xs sm:text-sm text-vertus-white light:text-stone-900 placeholder:text-vertus-white/30 light:placeholder:text-stone-400 outline-none resize-none min-h-[38px] max-h-[120px] px-2 py-1.5 custom-scrollbar font-sans"
               rows={1}
             />
@@ -959,6 +1011,26 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ fullScreen = false }) => 
               >
                 <ImageIcon className="w-4 h-4" />
               </button>
+
+              {isSpeechSupported && (
+                <button
+                  type="button"
+                  onClick={handleToggleVoiceRecording}
+                  className={clsx(
+                    "w-9 h-9 sm:w-10 sm:h-10 rounded-xl transition-all flex items-center justify-center shrink-0 active:scale-95",
+                    isListening
+                      ? "bg-red-500 text-white shadow-[0_0_14px_rgba(239,68,68,0.6)] animate-pulse cursor-pointer"
+                      : "text-vertus-white/40 hover:text-vertus-gold hover:bg-vertus-white/5 light:text-stone-500 light:hover:text-amber-800 light:hover:bg-stone-100 cursor-pointer"
+                  )}
+                  title={isListening ? "Parar gravação de voz" : "Falar com a Iza por voz"}
+                >
+                  {isListening ? (
+                    <Square className="w-4 h-4 fill-current" />
+                  ) : (
+                    <Mic className="w-4 h-4" />
+                  )}
+                </button>
+              )}
               
               <button 
                 type="button"

@@ -7,6 +7,7 @@ import { useVisualViewport } from '../hooks/useVisualViewport';
 import { clsx } from 'clsx';
 import PWAInstallButton from './PWAInstallButton';
 import { UserAvatar } from './UserAvatar';
+import { triggerHaptic } from '../utils/haptics';
 
 export const MobileHeader: React.FC = () => {
   const { user, logout } = useAuth();
@@ -60,7 +61,10 @@ export const MobileHeader: React.FC = () => {
 
       <div className="flex items-center gap-1.5 sm:gap-2">
         <button
-          onClick={toggleThemeMode}
+          onClick={() => {
+            triggerHaptic('light');
+            toggleThemeMode();
+          }}
           className={clsx(
             "w-8 h-8 rounded-full border flex items-center justify-center active:scale-95 transition-all",
             isLight
@@ -74,7 +78,10 @@ export const MobileHeader: React.FC = () => {
 
         <PWAInstallButton variant="compact" />
         <button
-          onClick={() => navigate('/perfil')}
+          onClick={() => {
+            triggerHaptic('selection');
+            navigate('/perfil');
+          }}
           className="active:scale-95 transition-transform"
           title="Meu Espaço"
         >
@@ -112,7 +119,7 @@ export const MobileBottomNav: React.FC = () => {
   }
 
   return (
-    <nav className="md:hidden shrink-0 w-full z-30 bg-vertus-sidebar/95 backdrop-blur-xl border-t border-vertus-gray/40 px-2 py-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(0,0,0,0.4)]">
+    <nav className="md:hidden shrink-0 w-full z-30 bg-vertus-sidebar/95 backdrop-blur-xl border-t border-vertus-gray/40 px-2 py-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(0,0,0,0.4)]">
       <div className="flex items-center justify-around">
         {navItems.map((item) => {
           const isActive = item.path === '/' 
@@ -123,6 +130,7 @@ export const MobileBottomNav: React.FC = () => {
             <NavLink
               key={item.path}
               to={item.path}
+              onClick={() => triggerHaptic('selection')}
               className={clsx(
                 "flex flex-col items-center justify-center min-w-[64px] py-1 px-2 rounded-xl transition-all duration-200 active:scale-90",
                 isActive 
