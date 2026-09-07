@@ -690,11 +690,11 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ fullScreen = false }) => 
         )}
       </AnimatePresence>
 
-      {/* LUXURY CONCIERGE COMMAND BAR: Iza Identity + Streamlined Mode Segment + High-Value Actions */}
-      <div className="bg-vertus-card/95 light:bg-white border-b border-vertus-gray/80 px-3 sm:px-5 py-2 sm:py-3 flex flex-nowrap items-center justify-between gap-2 sm:gap-3 shrink-0 overflow-x-auto scrollbar-none">
-        
-        {/* 1. IZA'S PRESTIGE MENTOR IDENTITY (Hidden on mobile as MobileHeader already displays it) */}
-        <div className="hidden sm:flex items-center gap-3 shrink-0">
+      {/* LUXURY CONCIERGE COMMAND BAR: Responsive Desktop & Mobile layout */}
+      {/* Desktop Version */}
+      <div className="hidden sm:flex bg-vertus-card/95 light:bg-white border-b border-vertus-gray/80 px-4 sm:px-5 py-2.5 sm:py-3 items-center justify-between gap-3 shrink-0">
+        {/* 1. IZA'S PRESTIGE MENTOR IDENTITY */}
+        <div className="flex items-center gap-3 shrink-0">
           <div className="relative">
             <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-vertus-gold/25 via-vertus-card to-vertus-gold/10 border border-vertus-gold/40 flex items-center justify-center shadow-md light:bg-amber-50 light:border-amber-400">
               <Bot className="w-5 h-5 text-vertus-gold" />
@@ -726,7 +726,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ fullScreen = false }) => 
                 key={m.id}
                 onClick={() => handleSwitchTab(m.id)}
                 className={clsx(
-                  "relative flex items-center gap-1 sm:gap-2 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all duration-200 cursor-pointer whitespace-nowrap",
+                  "relative flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer whitespace-nowrap",
                   isActive
                     ? "bg-vertus-card text-vertus-white shadow-sm border border-vertus-gold/30 light:bg-white light:text-stone-950 light:border-stone-300 light:shadow-md font-bold"
                     : "text-vertus-white/60 hover:text-vertus-white hover:bg-vertus-card/40 light:text-stone-600 light:hover:text-stone-900 light:hover:bg-white/70"
@@ -760,7 +760,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ fullScreen = false }) => 
             title="Ir para a arena de simulação de atendimento e treino de voz"
           >
             <UserCheck className="w-3.5 h-3.5 text-amber-400 light:text-amber-700 shrink-0" />
-            <span className="hidden sm:inline whitespace-nowrap">Roleplay</span>
+            <span className="whitespace-nowrap">Roleplay</span>
           </Link>
 
           {/* Grouped utility icon-buttons */}
@@ -785,6 +785,85 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ fullScreen = false }) => 
               onClick={() => setShowHistory(true)}
               className="p-2 rounded-xl bg-vertus-bg/80 hover:bg-vertus-card text-vertus-white/70 hover:text-vertus-white light:bg-stone-100 light:hover:bg-stone-200 light:text-stone-700 light:hover:text-stone-950 transition-colors cursor-pointer border border-vertus-gray/50 light:border-stone-300/80"
               title="Ver histórico de conversas"
+            >
+              <History className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile App Version: 100% full-width adaptive header with zero horizontal overflow */}
+      <div className="sm:hidden bg-vertus-card/95 light:bg-white border-b border-vertus-gray/80 px-2.5 py-2 flex flex-col gap-1.5 shrink-0 w-full max-w-full">
+        {/* Row 1: Full-width 3-tab segmented selector */}
+        <div className="grid grid-cols-3 gap-1 bg-vertus-bg/90 light:bg-stone-200/90 p-1 rounded-xl border border-vertus-gray/70 light:border-stone-300 w-full">
+          {IZA_MODES.map((m) => {
+            const Icon = m.icon;
+            const isActive = activeMode === m.id;
+            return (
+              <button
+                key={m.id}
+                onClick={() => handleSwitchTab(m.id)}
+                className={clsx(
+                  "flex items-center justify-center gap-1 py-1.5 px-1 rounded-lg text-[11px] font-semibold transition-all duration-150 cursor-pointer min-w-0",
+                  isActive
+                    ? "bg-vertus-card text-vertus-white shadow-sm border border-vertus-gold/40 light:bg-white light:text-stone-950 light:border-stone-300 font-bold"
+                    : "text-vertus-white/60 hover:text-vertus-white light:text-stone-600"
+                )}
+                title={m.shortDesc}
+              >
+                <Icon className={clsx("w-3 h-3 shrink-0", isActive ? "text-vertus-gold light:text-amber-800" : "text-vertus-white/50 light:text-stone-500")} />
+                <span className="truncate">{m.shortTitle}</span>
+                {isActive && (
+                  <span className={clsx("w-1 h-1 rounded-full shrink-0", m.indicatorColor)} />
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Row 2: Streamlined quick action bar */}
+        <div className="flex items-center justify-between gap-1.5 w-full pt-0.5">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <button
+              onClick={() => fileInputRef.current?.click()}
+              className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-400 light:bg-emerald-50 light:text-emerald-900 text-[11px] font-semibold transition-all cursor-pointer active:scale-95 shrink-0"
+              title="Analisar print do WhatsApp"
+            >
+              <Camera className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+              <span>Print</span>
+            </button>
+
+            <Link
+              to="/roleplay"
+              className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 light:bg-amber-50 light:text-amber-950 text-[11px] font-semibold transition-all cursor-pointer active:scale-95 shrink-0"
+              title="Ir para simulação de treino de voz"
+            >
+              <UserCheck className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+              <span>Treino</span>
+            </Link>
+          </div>
+
+          <div className="flex items-center gap-1 shrink-0">
+            <button
+              onClick={() => setIsVoiceSettingsOpen(true)}
+              className="p-1.5 rounded-lg bg-vertus-bg/80 border border-vertus-gray/50 text-vertus-gold light:bg-stone-100 light:border-stone-300 active:scale-95 transition-all cursor-pointer"
+              title="Ajustar voz da Iza"
+            >
+              <Sliders className="w-3.5 h-3.5" />
+            </button>
+
+            <button
+              onClick={handleResetCurrentTab}
+              className="p-1.5 rounded-lg bg-vertus-bg/80 border border-vertus-gray/50 text-vertus-white/70 light:bg-stone-100 light:border-stone-300 active:scale-95 transition-all cursor-pointer"
+              title="Nova conversa"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+            </button>
+
+            <button
+              onClick={() => setShowHistory(true)}
+              className="p-1.5 rounded-lg bg-vertus-bg/80 border border-vertus-gray/50 text-vertus-white/70 light:bg-stone-100 light:border-stone-300 active:scale-95 transition-all cursor-pointer"
+              title="Histórico"
             >
               <History className="w-3.5 h-3.5" />
             </button>
@@ -849,13 +928,13 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ fullScreen = false }) => 
                       isSpeaking={isSpeakingThis}
                       onSpeak={() => handleSpeak(msg.text, idx)}
                       onRefineTone={handleRefineTone}
-                      onRetry={() => {
+                      onRetry={currentMessages.some(m => m.role === 'user') ? () => {
                         const lastUser = [...currentMessages].reverse().find(m => m.role === 'user');
                         if (lastUser) {
                           const cleanPrompt = lastUser.text.replace('\n\n[Imagem Anexada]', '');
                           handleSend(cleanPrompt);
                         }
-                      }}
+                      } : undefined}
                       isLatestAi={isLatestAi}
                       isTyping={isTyping}
                       activeMode={activeMode}
@@ -1029,7 +1108,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ fullScreen = false }) => 
                   }
                 }}
                 onPaste={handlePaste}
-                placeholder={isListening ? "Ouvindo você... Fale sua dúvida" : "Compartilhe a dúvida ou situação da paciente..."}
+                placeholder={isListening ? "Ouvindo você... Fale sua dúvida" : "Digite a dúvida ou situação da paciente..."}
                 className="flex-1 bg-transparent text-[15px] sm:text-sm text-vertus-white light:text-stone-900 placeholder:text-vertus-white/35 light:placeholder:text-stone-400 outline-none resize-none min-h-[40px] max-h-[140px] px-2 sm:px-2.5 py-2 leading-relaxed custom-scrollbar font-sans"
                 rows={1}
               />

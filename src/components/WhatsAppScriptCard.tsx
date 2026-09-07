@@ -71,43 +71,44 @@ export const WhatsAppScriptCard: React.FC<WhatsAppScriptCardProps> = ({
           <ReactMarkdown>{text}</ReactMarkdown>
         </div>
 
-        <div className="pt-2 border-t border-vertus-gray/60 flex items-center justify-between text-[11px]">
-          <span className="text-vertus-white/40 flex items-center gap-1.5 font-medium">
-            <Sparkles className="w-3 h-3 text-vertus-gold" />
+        <div className="pt-2 border-t border-vertus-gray/60 flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
+          <span className="text-vertus-white/40 flex items-center gap-1.5 font-medium text-[10px] sm:text-[11px] shrink-0">
+            <Sparkles className="w-3 h-3 text-vertus-gold shrink-0" />
             <span>Orientação Iza</span>
           </span>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0 ml-auto">
             {onRetry && isLatestAi && (
               <button
                 onClick={onRetry}
-                className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-vertus-gold/15 border border-vertus-gold/40 text-vertus-gold hover:bg-vertus-gold/25 transition-all text-xs font-semibold cursor-pointer active:scale-95"
+                className="flex items-center gap-1 px-2 py-1 rounded-lg bg-vertus-gold/15 border border-vertus-gold/40 text-vertus-gold hover:bg-vertus-gold/25 transition-all text-[11px] sm:text-xs font-semibold cursor-pointer active:scale-95 whitespace-nowrap shrink-0"
                 title="Reprocessar e gerar nova resposta via IA em tempo real"
               >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>Tentar Novamente</span>
+                <RotateCcw className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+                <span className="hidden sm:inline">Tentar Novamente</span>
+                <span className="sm:hidden">Refazer</span>
               </button>
             )}
 
             <button
               onClick={onSpeak}
               className={clsx(
-                "flex items-center gap-1 px-2.5 py-1 rounded-lg transition-all text-xs font-medium cursor-pointer",
+                "flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-lg transition-all text-[11px] sm:text-xs font-medium cursor-pointer shrink-0 whitespace-nowrap",
                 isSpeaking
                   ? "bg-vertus-gold text-vertus-bg font-bold animate-pulse"
                   : "text-vertus-white/60 hover:text-vertus-white hover:bg-vertus-gray"
               )}
               title={isSpeaking ? "Pausar áudio" : "Ouvir com voz humana"}
             >
-              {isSpeaking ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+              {isSpeaking ? <VolumeX className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" /> : <Volume2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />}
               <span>{isSpeaking ? 'Pausar' : 'Ouvir'}</span>
             </button>
 
             <button
               onClick={handleCopy}
-              className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-vertus-white/70 hover:text-vertus-white hover:bg-vertus-gray transition-all text-xs cursor-pointer font-medium"
+              className="flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-lg text-vertus-white/70 hover:text-vertus-white hover:bg-vertus-gray transition-all text-[11px] sm:text-xs cursor-pointer font-medium shrink-0 whitespace-nowrap"
             >
-              {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+              {copied ? <Check className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-emerald-400 shrink-0" /> : <Copy className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />}
               <span>{copied ? 'Copiado' : 'Copiar'}</span>
             </button>
           </div>
@@ -137,32 +138,32 @@ export const WhatsAppScriptCard: React.FC<WhatsAppScriptCardProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
             <button
               onClick={onSpeak}
               className={clsx(
-                "px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer",
+                "px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer shrink-0 whitespace-nowrap",
                 isSpeaking
                   ? "bg-vertus-gold text-vertus-bg font-bold animate-pulse shadow-sm"
                   : "bg-vertus-card/80 hover:bg-vertus-card text-vertus-white/80 hover:text-vertus-gold border border-vertus-gray/60"
               )}
               title={isSpeaking ? "Pausar leitura de voz" : "Ouvir entonação humana recomendada"}
             >
-              {isSpeaking ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5 text-vertus-gold" />}
+              {isSpeaking ? <VolumeX className="w-3.5 h-3.5 shrink-0" /> : <Volume2 className="w-3.5 h-3.5 text-vertus-gold shrink-0" />}
               <span className="hidden sm:inline">{isSpeaking ? 'Pausar' : 'Ouvir'}</span>
             </button>
 
             <button
               onClick={handleCopy}
               className={clsx(
-                "px-3 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-sm active:scale-95",
+                "px-2.5 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-bold flex items-center gap-1 sm:gap-1.5 transition-all cursor-pointer shadow-sm active:scale-95 shrink-0 whitespace-nowrap",
                 copied
                   ? "bg-emerald-500 text-vertus-bg font-bold"
                   : "bg-emerald-500/90 hover:bg-emerald-400 text-vertus-bg"
               )}
               title="Copiar exclusivamente a mensagem para enviar à paciente"
             >
-              {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+              {copied ? <Check className="w-3.5 h-3.5 shrink-0" /> : <Copy className="w-3.5 h-3.5 shrink-0" />}
               <span>{copied ? 'Copiado!' : 'Copiar'}</span>
             </button>
           </div>

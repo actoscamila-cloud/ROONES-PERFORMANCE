@@ -137,14 +137,14 @@ const Profile: React.FC = () => {
   };
 
   return (
-    <div className="max-w-5xl mx-auto p-6 md:p-10">
+    <div className="max-w-5xl mx-auto w-full min-w-0 p-1 sm:p-4 md:p-6">
       <motion.div 
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="mb-10"
+        className="mb-6 sm:mb-10"
       >
-        <h1 className="text-3xl sm:text-4xl font-serif font-bold mb-2 text-vertus-white">Meu Espaço</h1>
-        <p className="text-vertus-white/50 text-sm">Gerencie seus dados de consultora, monograma e preferências da clínica.</p>
+        <h1 className="text-2xl sm:text-4xl font-serif font-bold mb-1.5 text-vertus-white">Meu Espaço</h1>
+        <p className="text-vertus-white/50 text-xs sm:text-sm">Gerencie seus dados de consultora, monograma e preferências da clínica.</p>
       </motion.div>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 lg:gap-8">

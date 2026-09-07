@@ -34,46 +34,46 @@ export const MobileHeader: React.FC = () => {
   };
 
   return (
-    <header className="md:hidden sticky top-0 z-40 bg-vertus-sidebar/95 backdrop-blur-xl border-b border-vertus-gray/30 px-4 py-3 flex items-center justify-between shadow-md shrink-0">
-      <div className="flex items-center gap-3">
+    <header className="md:hidden sticky top-0 z-40 bg-vertus-sidebar/95 backdrop-blur-xl border-b border-vertus-gray/30 px-3 py-2 sm:px-4 sm:py-2.5 flex items-center justify-between shadow-md shrink-0 w-full max-w-full">
+      <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 mr-2">
         <button 
           onClick={() => navigate('/')} 
-          className="flex flex-col text-left active:scale-95 transition-transform"
+          className="flex flex-col text-left active:scale-95 transition-transform shrink-0 cursor-pointer"
         >
-          <span className="font-serif font-bold text-sm text-vertus-gold tracking-[0.2em] leading-none">
+          <span className="font-serif font-bold text-xs sm:text-sm text-vertus-gold tracking-[0.2em] leading-none">
             VERTUS
           </span>
-          <span className="text-[7px] font-sans font-semibold tracking-[0.3em] text-vertus-sidebar-text/60 light:text-stone-600 uppercase mt-0.5 leading-none">
+          <span className="text-[6.5px] sm:text-[7px] font-sans font-semibold tracking-[0.25em] text-vertus-sidebar-text/60 light:text-stone-600 uppercase mt-0.5 leading-none">
             PERFORMANCE
           </span>
         </button>
-        <div className="h-4 w-[1px] bg-vertus-gray/60" />
-        <div>
-          <h1 className="text-xs font-semibold text-vertus-white truncate max-w-[170px] sm:max-w-xs">
+        <div className="h-4 w-[1px] bg-vertus-gray/60 shrink-0" />
+        <div className="min-w-0 flex-1">
+          <h1 className="text-[11px] sm:text-xs font-semibold text-vertus-white truncate max-w-[120px] xs:max-w-[160px] sm:max-w-xs">
             {getPageTitle()}
           </h1>
-          <div className="flex items-center gap-1.5 mt-0.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="text-[9px] text-vertus-gold font-medium uppercase tracking-wider">Online 24/7</span>
+          <div className="flex items-center gap-1 mt-0.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+            <span className="text-[8.5px] sm:text-[9px] text-vertus-gold font-medium uppercase tracking-wider">Online 24/7</span>
           </div>
         </div>
       </div>
 
-      <div className="flex items-center gap-1.5 sm:gap-2">
+      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <button
           onClick={() => {
             triggerHaptic('light');
             toggleThemeMode();
           }}
           className={clsx(
-            "w-8 h-8 rounded-full border flex items-center justify-center active:scale-95 transition-all",
+            "w-7 h-7 sm:w-8 sm:h-8 rounded-full border flex items-center justify-center active:scale-95 transition-all shrink-0 cursor-pointer",
             isLight
               ? "bg-amber-100/80 border-amber-300 text-amber-800 shadow-sm"
               : "bg-vertus-gray/60 border-vertus-gold/20 text-vertus-gold hover:bg-vertus-gray"
           )}
           title={isLight ? "Mudar para Modo Noturno (Escuro)" : "Mudar para Modo Recepção (Claro)"}
         >
-          {isLight ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
+          {isLight ? <Moon className="w-3 h-3 sm:w-3.5 sm:h-3.5" /> : <Sun className="w-3 h-3 sm:w-3.5 sm:h-3.5" />}
         </button>
 
         <PWAInstallButton variant="compact" />
@@ -82,7 +82,7 @@ export const MobileHeader: React.FC = () => {
             triggerHaptic('selection');
             navigate('/perfil');
           }}
-          className="active:scale-95 transition-transform"
+          className="active:scale-95 transition-transform shrink-0 cursor-pointer"
           title="Meu Espaço"
         >
           <UserAvatar 
@@ -119,8 +119,8 @@ export const MobileBottomNav: React.FC = () => {
   }
 
   return (
-    <nav className="md:hidden shrink-0 w-full z-30 bg-vertus-sidebar/95 backdrop-blur-xl border-t border-vertus-gray/40 px-2 py-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(0,0,0,0.4)]">
-      <div className="flex items-center justify-around">
+    <nav className="md:hidden shrink-0 w-full max-w-full z-30 bg-vertus-sidebar/95 backdrop-blur-xl border-t border-vertus-gray/40 px-1 py-1 pb-[max(0.4rem,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(0,0,0,0.4)]">
+      <div className="flex items-center justify-between w-full">
         {navItems.map((item) => {
           const isActive = item.path === '/' 
             ? (location.pathname === '/' || location.pathname === '/ia')
@@ -132,7 +132,7 @@ export const MobileBottomNav: React.FC = () => {
               to={item.path}
               onClick={() => triggerHaptic('selection')}
               className={clsx(
-                "flex flex-col items-center justify-center min-w-[64px] py-1 px-2 rounded-xl transition-all duration-200 active:scale-90",
+                "flex-1 min-w-0 flex flex-col items-center justify-center py-1 px-0.5 rounded-xl transition-all duration-200 active:scale-90",
                 isActive 
                   ? "text-vertus-gold font-bold" 
                   : "text-vertus-sidebar-text/50 hover:text-vertus-gold"
@@ -142,12 +142,12 @@ export const MobileBottomNav: React.FC = () => {
                 "p-1 rounded-xl transition-all relative",
                 isActive && "bg-vertus-gold/15 text-vertus-gold shadow-sm"
               )}>
-                <item.icon className="w-5 h-5" />
+                <item.icon className="w-4 h-4 sm:w-5 sm:h-5" />
                 {isActive && (
                   <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 bg-vertus-gold rounded-full ring-2 ring-vertus-sidebar" />
                 )}
               </div>
-              <span className="text-[10px] mt-0.5 font-medium tracking-tight truncate max-w-[70px]">
+              <span className="text-[9px] sm:text-[10px] mt-0.5 font-medium tracking-tight truncate max-w-[62px] text-center">
                 {item.label}
               </span>
             </NavLink>

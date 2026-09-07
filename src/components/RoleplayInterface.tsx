@@ -451,19 +451,19 @@ const RoleplayInterface: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
           <button
             onClick={() => setIsExecutiveSummaryOpen(true)}
             disabled={messages.length <= 1}
             className={clsx(
-              "px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm cursor-pointer active:scale-95",
+              "px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1 sm:gap-1.5 shadow-sm cursor-pointer active:scale-95 whitespace-nowrap",
               messages.length > 1
                 ? "bg-vertus-gold text-vertus-bg hover:brightness-110 shadow-vertus-gold/25"
                 : "bg-vertus-gray/60 light:bg-stone-200 text-vertus-white/30 light:text-stone-400 cursor-not-allowed"
             )}
             title="Gerar Resumo Executivo em 3 tópicos (Pontos Fortes, Gargalos e Script Recomendado)"
           >
-            <Award className="w-3.5 h-3.5" />
+            <Award className="w-3.5 h-3.5 shrink-0" />
             <span className="hidden sm:inline">Resumo Executivo</span>
             <span className="sm:hidden">Resumo</span>
           </button>
@@ -472,40 +472,41 @@ const RoleplayInterface: React.FC = () => {
             onClick={handleRequestEvaluation}
             disabled={isTyping || messages.length <= 1}
             className={clsx(
-              "px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm cursor-pointer",
+              "px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1 sm:gap-1.5 shadow-sm cursor-pointer whitespace-nowrap",
               messages.length > 1 && !isTyping
                 ? "bg-amber-500 hover:bg-amber-400 text-vertus-bg light:bg-amber-600 light:text-white light:hover:bg-amber-700 shadow-amber-500/20 active:scale-95"
                 : "bg-vertus-gray/60 light:bg-stone-200 text-vertus-white/30 light:text-stone-400 cursor-not-allowed"
             )}
             title="A Iza sai do papel de paciente e faz a avaliação detalhada da sua técnica"
           >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Pedir Avaliação</span>
+            <Sparkles className="w-3.5 h-3.5 shrink-0" />
+            <span className="hidden sm:inline">Pedir Avaliação</span>
+            <span className="sm:hidden">Avaliar</span>
           </button>
 
           <button
             onClick={() => setIsVoiceSettingsOpen(true)}
-            className="p-2 rounded-xl bg-vertus-gray/60 hover:bg-vertus-gold/20 text-vertus-white/70 hover:text-vertus-gold transition-colors cursor-pointer border border-vertus-gray/50 light:bg-stone-100 light:hover:bg-stone-200 light:text-stone-700 light:border-stone-300 flex items-center gap-1.5"
+            className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-vertus-gray/60 hover:bg-vertus-gold/20 text-vertus-white/70 hover:text-vertus-gold transition-colors cursor-pointer border border-vertus-gray/50 light:bg-stone-100 light:hover:bg-stone-200 light:text-stone-700 light:border-stone-300 flex items-center gap-1.5 shrink-0"
             title="Personalizar tom e voz da Iza"
           >
-            <Sliders className="w-4 h-4 text-vertus-gold light:text-amber-800" />
+            <Sliders className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-vertus-gold light:text-amber-800" />
             <span className="hidden lg:inline text-xs font-semibold">Voz da Iza</span>
           </button>
 
           <button
             onClick={handleReset}
-            className="p-2 rounded-xl bg-vertus-gray/60 hover:bg-vertus-white/10 text-vertus-white/70 hover:text-vertus-white light:bg-stone-100 light:hover:bg-stone-200 light:text-stone-700 light:hover:text-stone-900 transition-colors cursor-pointer border border-vertus-gray/50 light:border-stone-300"
+            className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-vertus-gray/60 hover:bg-vertus-white/10 text-vertus-white/70 hover:text-vertus-white light:bg-stone-100 light:hover:bg-stone-200 light:text-stone-700 light:hover:text-stone-900 transition-colors cursor-pointer border border-vertus-gray/50 light:border-stone-300 shrink-0"
             title="Reiniciar Simulação"
           >
-            <RotateCcw className="w-4 h-4" />
+            <RotateCcw className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </button>
 
           <button
             onClick={() => setShowHistory(true)}
-            className="p-2 rounded-xl bg-vertus-gray/60 hover:bg-vertus-white/10 text-vertus-white/70 hover:text-vertus-white light:bg-stone-100 light:hover:bg-stone-200 light:text-stone-700 light:hover:text-stone-900 transition-colors cursor-pointer border border-vertus-gray/50 light:border-stone-300"
+            className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-vertus-gray/60 hover:bg-vertus-white/10 text-vertus-white/70 hover:text-vertus-white light:bg-stone-100 light:hover:bg-stone-200 light:text-stone-700 light:hover:text-stone-900 transition-colors cursor-pointer border border-vertus-gray/50 light:border-stone-300 shrink-0"
             title="Histórico de Treinos"
           >
-            <History className="w-4 h-4" />
+            <History className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </button>
         </div>
       </div>
@@ -767,20 +768,22 @@ const RoleplayInterface: React.FC = () => {
           <div className="flex items-center justify-between text-[11px] text-vertus-white/40 light:text-stone-600 px-1">
             <span className="hidden sm:inline">Dica: Treine contorno em perguntas abertas antes de fechar a proposta.</span>
             {messages.length > 1 && (
-              <div className="flex items-center gap-3 ml-auto sm:ml-0">
+              <div className="flex items-center gap-2 sm:gap-3 ml-auto sm:ml-0 text-[10.5px] sm:text-[11px]">
                 <button
                   onClick={() => setIsExecutiveSummaryOpen(true)}
                   className="text-vertus-gold hover:underline font-bold cursor-pointer flex items-center gap-1"
                 >
                   <Award className="w-3.5 h-3.5" />
-                  <span>Resumo Executivo (3 Tópicos)</span>
+                  <span className="hidden sm:inline">Resumo Executivo (3 Tópicos)</span>
+                  <span className="sm:hidden">Resumo (3 Tópicos)</span>
                 </button>
                 <span>•</span>
                 <button
                   onClick={handleRequestEvaluation}
                   className="text-amber-400 hover:text-amber-300 light:text-amber-800 light:hover:text-amber-950 underline font-medium cursor-pointer"
                 >
-                  Pedir Avaliação Técnica
+                  <span className="hidden sm:inline">Pedir Avaliação Técnica</span>
+                  <span className="sm:hidden">Pedir Avaliação</span>
                 </button>
               </div>
             )}

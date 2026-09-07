@@ -86,12 +86,12 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
         <button
           onClick={handleClick}
           className={clsx(
-            "flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-vertus-gold/15 hover:bg-vertus-gold/25 border border-vertus-gold/30 text-vertus-gold font-semibold text-[11px] transition-all active:scale-95 cursor-pointer",
+            "w-7 h-7 sm:w-auto sm:h-auto sm:px-2.5 sm:py-1 rounded-full sm:rounded-xl bg-vertus-gold/15 hover:bg-vertus-gold/25 border border-vertus-gold/30 text-vertus-gold font-semibold text-[11px] transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-1.5 shrink-0",
             className
           )}
           title="Instalar aplicativo"
         >
-          <Download className="w-3.5 h-3.5" />
+          <Download className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
           <span className="hidden sm:inline">Baixar App</span>
         </button>
       )}
