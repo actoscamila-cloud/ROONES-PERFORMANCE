@@ -22,8 +22,7 @@ import {
   VolumeX, 
   RotateCcw,
   Sliders,
-  Camera,
-  Square
+  Camera
 } from 'lucide-react';
 import { clsx } from 'clsx';
 import ReactMarkdown from 'react-markdown';
@@ -35,7 +34,6 @@ import api from '../services/api';
 import { toast } from 'sonner';
 import { extractSuggestedMessage } from '../utils/textUtils';
 import { speakIzaText, stopIzaSpeech, getSpeechSpeed, cycleSpeechSpeed } from '../utils/speechUtils';
-import { useSpeechToText } from '../hooks/useSpeechToText';
 import { useVisualViewport } from '../hooks/useVisualViewport';
 import { triggerHaptic } from '../utils/haptics';
 import { WhatsAppScriptCard } from './WhatsAppScriptCard';
@@ -202,52 +200,6 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ fullScreen = false }) => 
   const [speakingIndex, setSpeakingIndex] = useState<number | null>(null);
   const [voiceSpeed, setVoiceSpeed] = useState<number>(() => getSpeechSpeed());
   const [isVoiceSettingsOpen, setIsVoiceSettingsOpen] = useState(false);
-
-  // Mobile Voice Recognition for fast audio interaction with Iza
-  const voiceBaseTextRef = useRef('');
-
-  const {
-    isListening,
-    startListening,
-    stopListening,
-    resetTranscript,
-    transcript,
-    interimTranscript,
-    isSupported: isSpeechSupported
-  } = useSpeechToText({
-    lang: 'pt-BR',
-    continuous: true,
-    interimResults: true,
-  });
-
-  // Sync speech recognition live into input field
-  useEffect(() => {
-    if (isListening) {
-      const live = (transcript + ' ' + interimTranscript).trim();
-      if (live) {
-        if (voiceBaseTextRef.current) {
-          setInput(`${voiceBaseTextRef.current} ${live}`);
-        } else {
-          setInput(live);
-        }
-      }
-    }
-  }, [transcript, interimTranscript, isListening]);
-
-  const handleToggleVoiceRecording = () => {
-    if (isListening) {
-      stopListening();
-    } else {
-      if (!isSpeechSupported) {
-        toast.error('Reconhecimento de voz não suportado neste navegador.');
-        return;
-      }
-      voiceBaseTextRef.current = input.trim();
-      resetTranscript();
-      startListening();
-      toast.info('Ouvindo você... Fale sua dúvida ou situação.');
-    }
-  };
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -417,10 +369,6 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ fullScreen = false }) => 
   };
 
   const handleSend = async (customText?: string) => {
-    if (isListening) {
-      stopListening();
-      resetTranscript();
-    }
     triggerHaptic('medium');
 
     const textToSend = customText || input;
@@ -1012,21 +960,6 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ fullScreen = false }) => 
       {/* Input Area */}
       <div className="p-2 sm:p-3 md:p-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] bg-vertus-bg/95 light:bg-[#F4F0E8] backdrop-blur-md border-t border-vertus-gray/60 light:border-stone-300 shrink-0 z-20">
         <div className="w-full max-w-5xl xl:max-w-6xl mx-auto space-y-2">
-          {/* Active Voice Listening Banner */}
-          {isListening && (
-            <div className="flex items-center gap-2 px-3 py-2 bg-red-500/10 border border-red-500/30 rounded-xl text-xs text-red-400 light:text-red-700 light:bg-red-50 light:border-red-300 animate-in fade-in duration-200">
-              <span className="w-2 h-2 rounded-full bg-red-500 animate-ping shrink-0" />
-              <span className="font-medium truncate">Ouvindo você... Fale sua dúvida ou objeção com a paciente.</span>
-              <button
-                type="button"
-                onClick={stopListening}
-                className="ml-auto text-[11px] font-bold px-2 py-0.5 rounded bg-red-500/20 hover:bg-red-500/30 light:bg-red-200 light:text-red-900 transition-colors shrink-0 cursor-pointer"
-              >
-                Concluir
-              </button>
-            </div>
-          )}
-
           {/* Image Attachment Preview & Strategic WhatsApp Analysis */}
           {attachedImage && (
             <div className="p-3 bg-vertus-card/90 light:bg-white border border-emerald-500/30 light:border-emerald-400 rounded-2xl space-y-2.5 shadow-lg light:shadow-md animate-in fade-in zoom-in-95 duration-200">
@@ -1130,31 +1063,10 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ fullScreen = false }) => 
                   }
                 }}
                 onPaste={handlePaste}
-                placeholder={isListening ? "Ouvindo você... Fale sua dúvida" : "Digite a dúvida ou situação da paciente..."}
+                placeholder="Digite a dúvida ou situação da paciente..."
                 className="flex-1 bg-transparent text-[15px] sm:text-sm text-vertus-white light:text-stone-900 placeholder:text-vertus-white/35 light:placeholder:text-stone-400 outline-none resize-none min-h-[40px] max-h-[140px] px-2 sm:px-2.5 py-2 leading-relaxed custom-scrollbar font-sans"
                 rows={1}
               />
-
-              {/* Speech-To-Text / Microphone Button */}
-              {isSpeechSupported && (
-                <button
-                  type="button"
-                  onClick={handleToggleVoiceRecording}
-                  className={clsx(
-                    "w-8 h-8 sm:w-9 sm:h-9 rounded-xl transition-all flex items-center justify-center shrink-0 active:scale-95 mb-0.5 cursor-pointer",
-                    isListening
-                      ? "bg-red-500 text-white shadow-[0_0_12px_rgba(239,68,68,0.6)] animate-pulse"
-                      : "text-vertus-white/40 hover:text-vertus-gold hover:bg-vertus-white/5 light:text-stone-400 light:hover:text-amber-800 light:hover:bg-stone-100"
-                  )}
-                  title={isListening ? "Parar gravação de voz" : "Falar com a Iza por voz"}
-                >
-                  {isListening ? (
-                    <Square className="w-4 h-4 fill-current" />
-                  ) : (
-                    <Mic className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
-                  )}
-                </button>
-              )}
             </div>
 
             {/* WhatsApp-Style Circular Action / Send Button */}

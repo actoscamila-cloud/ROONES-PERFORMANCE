@@ -18,8 +18,6 @@ import {
   Award,
   AlertCircle,
   Sliders,
-  Mic,
-  Square,
   Layers,
   Check
 } from 'lucide-react';
@@ -33,7 +31,6 @@ import RoleplayExecutiveSummaryModal from './RoleplayExecutiveSummaryModal';
 import api from '../services/api';
 import { toast } from 'sonner';
 import { speakIzaText, stopIzaSpeech } from '../utils/speechUtils';
-import { useSpeechToText } from '../hooks/useSpeechToText';
 import { useVisualViewport } from '../hooks/useVisualViewport';
 
 export interface RoleplayScenario {
@@ -133,52 +130,6 @@ const RoleplayInterface: React.FC = () => {
     el.style.height = `${newHeight}px`;
   }, [input]);
 
-  // Voice recording for Roleplay practice
-  const {
-    isListening,
-    isSupported: isSpeechSupported,
-    startListening,
-    stopListening,
-    transcript,
-    interimTranscript,
-    resetTranscript,
-  } = useSpeechToText({
-    lang: 'pt-BR',
-    continuous: true,
-    interimResults: true,
-  });
-
-  const voiceBaseTextRef = useRef('');
-
-  // Sync speech recognition live into input field
-  useEffect(() => {
-    if (isListening) {
-      const live = (transcript + ' ' + interimTranscript).trim();
-      if (live) {
-        if (voiceBaseTextRef.current) {
-          setInput(`${voiceBaseTextRef.current} ${live}`);
-        } else {
-          setInput(live);
-        }
-      }
-    }
-  }, [transcript, interimTranscript, isListening]);
-
-  const handleToggleVoiceRecording = () => {
-    if (isListening) {
-      stopListening();
-    } else {
-      if (!isSpeechSupported) {
-        toast.error('Reconhecimento de voz não suportado neste navegador.');
-        return;
-      }
-      voiceBaseTextRef.current = input.trim();
-      resetTranscript();
-      startListening();
-      toast.info('Gravando sua voz... Fale sua resposta como consultora.');
-    }
-  };
-
   // Load active roleplay session
   useEffect(() => {
     if (user && chatSessions.length > 0 && !initialLoaded.current) {
@@ -249,11 +200,6 @@ const RoleplayInterface: React.FC = () => {
   };
 
   const handleSend = async (customText?: string) => {
-    if (isListening) {
-      stopListening();
-      resetTranscript();
-    }
-
     const textToSend = customText || input;
     if (!textToSend.trim()) return;
 
@@ -672,41 +618,6 @@ const RoleplayInterface: React.FC = () => {
       {/* INPUT AREA */}
       <div className="p-3 sm:p-4 bg-vertus-bg/90 backdrop-blur-md border-t border-vertus-gray/60 shrink-0">
         <div className="max-w-3xl mx-auto space-y-2">
-          {/* Active Voice Recording Banner */}
-          {isListening && (
-            <div className="flex items-center justify-between p-2.5 px-3 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs shadow-md animate-in fade-in zoom-in-95 duration-200">
-              <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping" />
-                <span className="font-semibold text-xs text-amber-300">
-                  Ouvindo sua voz... Fale como se estivesse com a paciente
-                </span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={stopListening}
-                  className="px-2 py-1 rounded-lg bg-vertus-card/80 hover:bg-vertus-card text-vertus-white text-[11px] font-medium border border-vertus-gray transition-colors cursor-pointer"
-                >
-                  Pausar
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    stopListening();
-                    const fullText = (transcript + ' ' + interimTranscript).trim() || input;
-                    if (fullText) {
-                      handleSend(fullText);
-                    }
-                  }}
-                  className="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-vertus-bg font-bold text-[11px] shadow-sm active:scale-95 flex items-center gap-1 cursor-pointer transition-all"
-                >
-                  <span>Enviar Fala</span>
-                  <Send className="w-3 h-3" />
-                </button>
-              </div>
-            </div>
-          )}
-
           <div className="flex items-end gap-2 sm:gap-3">
             <div className="flex-1 min-w-0 flex items-end bg-vertus-card light:bg-white border border-vertus-gray/80 light:border-stone-300 focus-within:border-amber-500/60 focus-within:light:border-amber-600 focus-within:ring-1 focus-within:ring-amber-500/30 focus-within:light:ring-amber-500/20 rounded-2xl sm:rounded-3xl px-2 sm:px-3 py-1.5 sm:py-2 transition-all shadow-sm">
               <textarea
@@ -731,25 +642,10 @@ const RoleplayInterface: React.FC = () => {
                     handleSend();
                   }
                 }}
-                placeholder={isListening ? "Ouvindo sua fala no microfone..." : "Digite sua resposta ou grave por voz..."}
+                placeholder="Digite sua resposta para a paciente..."
                 className="flex-1 bg-transparent text-[15px] sm:text-sm text-vertus-white light:text-stone-900 placeholder:text-vertus-white/35 light:placeholder:text-stone-400 outline-none resize-none min-h-[40px] max-h-[140px] px-2 sm:px-2.5 py-2 leading-relaxed custom-scrollbar font-sans"
                 rows={1}
               />
-
-              {/* Gravar Áudio por Voz */}
-              <button
-                type="button"
-                onClick={handleToggleVoiceRecording}
-                className={clsx(
-                  "w-8 h-8 sm:w-9 sm:h-9 rounded-xl transition-all flex items-center justify-center shrink-0 active:scale-95 mb-0.5 cursor-pointer",
-                  isListening
-                    ? "bg-red-500 text-white shadow-[0_0_12px_rgba(239,68,68,0.6)] animate-pulse"
-                    : "text-vertus-white/40 hover:text-amber-400 hover:bg-vertus-white/5 light:text-stone-400 light:hover:text-amber-800 light:hover:bg-stone-100"
-                )}
-                title={isListening ? "Parar gravação de voz" : "Simular por voz: Gravar fala"}
-              >
-                {isListening ? <Square className="w-4 h-4 fill-current" /> : <Mic className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />}
-              </button>
             </div>
 
             {/* WhatsApp-Style Circular Action / Send Button */}
