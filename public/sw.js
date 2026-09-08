@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vertus-pwa-v7';
+const CACHE_NAME = 'vertus-pwa-v8';
 const STATIC_ASSETS = [
   '/manifest.json',
   '/icon.svg',

@@ -11,7 +11,28 @@ import jwt from 'jsonwebtoken';
 import { GoogleGenAI } from '@google/genai';
 import { INITIAL_TRACKS, OBJECTIONS, INITIAL_ACTIVITIES, MOCK_USERS } from './src/data/mockData';
 import { initializeApp as initializeFirebaseApp } from 'firebase/app';
-import { getFirestore, collection, getDocs, doc, getDoc, setDoc, deleteDoc, query, where, limit } from 'firebase/firestore';
+import { getFirestore, setLogLevel, collection, getDocs, doc, getDoc, setDoc, deleteDoc, query, where, limit } from 'firebase/firestore';
+
+// Silence benign internal gRPC/Firestore idle stream disconnect logs in Node environment
+setLogLevel('silent');
+
+const originalConsoleWarn = console.warn;
+console.warn = (...args: unknown[]) => {
+  const msg = args.map(a => (typeof a === 'string' ? a : (a instanceof Error ? a.message : String(a || '')))).join(' ');
+  if (msg.includes('Disconnecting idle stream') || msg.includes('Timed out waiting for new targets') || msg.includes('GrpcConnection RPC')) {
+    return;
+  }
+  originalConsoleWarn.apply(console, args);
+};
+
+const originalConsoleError = console.error;
+console.error = (...args: unknown[]) => {
+  const msg = args.map(a => (typeof a === 'string' ? a : (a instanceof Error ? a.message : String(a || '')))).join(' ');
+  if (msg.includes('Disconnecting idle stream') || msg.includes('Timed out waiting for new targets') || msg.includes('GrpcConnection RPC')) {
+    return;
+  }
+  originalConsoleError.apply(console, args);
+};
 
 dotenv.config();
 
