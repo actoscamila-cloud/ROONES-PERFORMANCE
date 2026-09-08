@@ -30,6 +30,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { ChatMessage, ChatSession } from '../types';
 import ConfirmModal from './ConfirmModal';
 import { VoiceSettingsModal } from './VoiceSettingsModal';
+import { IzaGuideModal } from './IzaGuideModal';
 import api from '../services/api';
 import { toast } from 'sonner';
 import { extractSuggestedMessage } from '../utils/textUtils';
@@ -200,6 +201,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ fullScreen = false }) => 
   const [speakingIndex, setSpeakingIndex] = useState<number | null>(null);
   const [voiceSpeed, setVoiceSpeed] = useState<number>(() => getSpeechSpeed());
   const [isVoiceSettingsOpen, setIsVoiceSettingsOpen] = useState(false);
+  const [isGuideOpen, setIsGuideOpen] = useState(false);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -733,6 +735,18 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ fullScreen = false }) => 
             <span className="whitespace-nowrap">Roleplay</span>
           </Link>
 
+          <button
+            onClick={() => {
+              triggerHaptic('selection');
+              setIsGuideOpen(true);
+            }}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-vertus-gold/15 hover:bg-vertus-gold/25 border border-vertus-gold/40 text-vertus-gold light:bg-amber-100 light:hover:bg-amber-200 light:border-amber-400 light:text-amber-950 text-xs font-semibold light:font-bold transition-all cursor-pointer shadow-sm active:scale-95"
+            title="Como usar a Iza com alta assertividade, instalar app e suporte direto"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-vertus-gold light:text-amber-800 shrink-0" />
+            <span className="whitespace-nowrap">Como Usar</span>
+          </button>
+
           {/* Grouped utility icon-buttons */}
           <div className="flex items-center gap-1 pl-1 border-l border-vertus-gray/60 light:border-stone-300">
             <button
@@ -811,6 +825,18 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ fullScreen = false }) => 
               <UserCheck className="w-3.5 h-3.5 text-amber-400 shrink-0" />
               <span>Treino</span>
             </Link>
+
+            <button
+              onClick={() => {
+                triggerHaptic('selection');
+                setIsGuideOpen(true);
+              }}
+              className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-vertus-gold/15 hover:bg-vertus-gold/25 border border-vertus-gold/40 text-vertus-gold light:bg-amber-100 light:text-amber-950 text-[11px] font-semibold transition-all cursor-pointer active:scale-95 shrink-0"
+              title="Guia de como usar a Iza e suporte comercial"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-vertus-gold light:text-amber-800 shrink-0" />
+              <span>Guia</span>
+            </button>
           </div>
 
           <div className="flex items-center gap-1 shrink-0">
@@ -931,6 +957,34 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ fullScreen = false }) => 
                   <div className="w-1.5 h-1.5 bg-vertus-gold rounded-full animate-bounce [animation-delay:0.4s]"></div>
                 </div>
               </div>
+            </div>
+          )}
+
+          {/* Quick Guide & Strategic Onboarding Strip */}
+          {currentMessages.length <= 1 && (
+            <div className="p-3 sm:p-4 rounded-2xl bg-gradient-to-r from-vertus-gold/15 via-vertus-card to-vertus-card light:from-amber-100/90 light:via-white light:to-white border border-vertus-gold/40 light:border-amber-300 flex flex-col xs:flex-row items-start xs:items-center justify-between gap-3 shadow-md">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-8 h-8 rounded-xl bg-vertus-gold/20 light:bg-amber-200/80 flex items-center justify-center text-vertus-gold light:text-amber-900 shrink-0 shadow-sm">
+                  <Sparkles className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-vertus-white light:text-stone-900 truncate">
+                    Como conduzir a Iza com máxima assertividade?
+                  </p>
+                  <p className="text-[11px] text-vertus-white/60 light:text-stone-600 truncate">
+                    Exemplos de prompts, envio de prints, instalação no celular e suporte direto.
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => {
+                  triggerHaptic('selection');
+                  setIsGuideOpen(true);
+                }}
+                className="w-full xs:w-auto px-3.5 py-1.5 rounded-xl bg-vertus-gold text-vertus-bg font-bold text-xs light:bg-amber-600 light:text-white shrink-0 hover:brightness-110 active:scale-95 transition-all cursor-pointer text-center whitespace-nowrap shadow-sm"
+              >
+                Abrir Guia
+              </button>
             </div>
           )}
 
@@ -1113,6 +1167,11 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ fullScreen = false }) => 
       <VoiceSettingsModal
         isOpen={isVoiceSettingsOpen}
         onClose={() => setIsVoiceSettingsOpen(false)}
+      />
+
+      <IzaGuideModal
+        isOpen={isGuideOpen}
+        onClose={() => setIsGuideOpen(false)}
       />
     </div>
   );

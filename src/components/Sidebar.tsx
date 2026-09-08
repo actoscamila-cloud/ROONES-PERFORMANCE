@@ -17,7 +17,8 @@ import {
   UserCheck,
   Sun,
   Moon,
-  Bot
+  Bot,
+  Sparkles
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useThemeMode } from '../hooks/useThemeMode';
@@ -25,11 +26,13 @@ import { clsx } from 'clsx';
 import MediaImage from './MediaImage';
 import PWAInstallButton from './PWAInstallButton';
 import { UserAvatar } from './UserAvatar';
+import { IzaGuideModal } from './IzaGuideModal';
 
 const Sidebar: React.FC = () => {
   const { user, logout } = useAuth();
   const { isLight, toggleThemeMode } = useThemeMode();
   const [isCollapsed, setIsCollapsed] = React.useState(false);
+  const [isGuideOpen, setIsGuideOpen] = React.useState(false);
 
   const navItems = [
     { icon: Bot, label: 'Iza • Mentora Comercial', path: '/' },
@@ -117,6 +120,23 @@ const Sidebar: React.FC = () => {
             <PWAInstallButton variant="compact" />
           </div>
         )}
+
+        <button
+          onClick={() => setIsGuideOpen(true)}
+          title={isCollapsed ? "Como Usar a Iza (Guia & Suporte)" : ""}
+          className={clsx(
+            "flex items-center gap-3 px-3 py-2 w-full text-left rounded-lg transition-all duration-200 cursor-pointer bg-vertus-gold/10 hover:bg-vertus-gold/20 text-vertus-gold border border-vertus-gold/30 light:bg-amber-100/70 light:hover:bg-amber-100 light:text-amber-950 light:border-amber-300 shadow-sm",
+            isCollapsed && "justify-center px-0"
+          )}
+        >
+          <Sparkles className="w-4 h-4 shrink-0 text-vertus-gold light:text-amber-800" />
+          {!isCollapsed && (
+            <div className="flex-1 min-w-0">
+              <span className="font-semibold text-xs block truncate">Como Usar a Iza</span>
+              <span className="text-[9px] text-vertus-gold/70 light:text-amber-800/80 block truncate">Guia & Suporte</span>
+            </div>
+          )}
+        </button>
 
         <button 
           onClick={toggleThemeMode}
