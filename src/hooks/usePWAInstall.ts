@@ -18,21 +18,30 @@ export function usePWAInstall() {
     }
     return null;
   });
-  const [isInstalled, setIsInstalled] = useState(false);
-  const [isIOS, setIsIOS] = useState(false);
-
-  useEffect(() => {
-    // Detect standalone mode (already installed)
-    const isStandalone =
+  const [isInstalled, setIsInstalled] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return (
       window.matchMedia('(display-mode: standalone)').matches ||
       (window.navigator as unknown as { standalone?: boolean }).standalone === true ||
-      document.referrer.includes('android-app://');
-    setIsInstalled(isStandalone);
-
-    // Detect iOS devices
+      document.referrer.includes('android-app://')
+    );
+  });
+  const [isIOS, setIsIOS] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
     const userAgent = window.navigator.userAgent.toLowerCase();
-    const isIOSDevice = /iphone|ipad|ipod/.test(userAgent);
-    setIsIOS(isIOSDevice);
+    return /iphone|ipad|ipod/.test(userAgent);
+  });
+
+  useEffect(() => {
+    // Re-verify standalone mode (already installed)
+    const checkStandalone = () => {
+      const isStandalone =
+        window.matchMedia('(display-mode: standalone)').matches ||
+        (window.navigator as unknown as { standalone?: boolean }).standalone === true ||
+        document.referrer.includes('android-app://');
+      setIsInstalled(isStandalone);
+    };
+    checkStandalone();
 
     // Check if early event already captured
     if (window.__deferredPrompt && !deferredPrompt) {

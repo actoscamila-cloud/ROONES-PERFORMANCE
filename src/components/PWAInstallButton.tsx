@@ -17,14 +17,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const [showGuide, setShowGuide] = useState(false);
 
-  // If already running as an installed PWA, hide
-  if (isInstalled) {
-    return null;
-  }
-
-  const isAndroid = typeof navigator !== 'undefined' && /android/i.test(navigator.userAgent);
-
-  // Lock body scroll when modal is open
+  // Lock body scroll when modal is open - MUST be before any return statement
   useEffect(() => {
     if (showGuide) {
       document.body.style.overflow = 'hidden';
@@ -35,6 +28,13 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
       document.body.style.overflow = '';
     };
   }, [showGuide]);
+
+  // If already running as an installed PWA, hide cleanly without breaking hook counts
+  if (isInstalled) {
+    return null;
+  }
+
+  const isAndroid = typeof navigator !== 'undefined' && /android/i.test(navigator.userAgent);
 
   // Handle click
   const handleClick = async () => {
