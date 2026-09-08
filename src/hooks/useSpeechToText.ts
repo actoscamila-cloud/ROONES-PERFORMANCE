@@ -20,6 +20,23 @@ interface UseSpeechToTextReturn {
   error: string | null;
 }
 
+/**
+ * Removes duplicate stutter words or immediate phrase repetitions that can happen
+ * when mobile browsers emit duplicated recognition hypotheses or microphone echo.
+ */
+function cleanAndDeduplicate(text: string): string {
+  if (!text) return '';
+  let normalized = text.replace(/\s+/g, ' ').trim();
+  
+  // Remove immediate single-word repetitions (e.g. "Boa Boa Boa tarde" -> "Boa tarde")
+  normalized = normalized.replace(/\b(\p{L}+)(\s+\1\b)+/giu, '$1');
+
+  // Remove immediate multi-word phrase repetitions (e.g. "Boa tarde Boa tarde" -> "Boa tarde")
+  normalized = normalized.replace(/(\b\p{L}+(?:\s+\p{L}+){1,4}\b)\s+\1\b/giu, '$1');
+
+  return normalized;
+}
+
 export function useSpeechToText(options: UseSpeechToTextOptions = {}): UseSpeechToTextReturn {
   const {
     lang = 'pt-BR',
@@ -35,12 +52,17 @@ export function useSpeechToText(options: UseSpeechToTextOptions = {}): UseSpeech
 
   const recognitionRef = useRef<any>(null);
   const isManuallyStoppedRef = useRef(false);
+  const isListeningRef = useRef(false);
+  const accumulatedSessionsRef = useRef('');
+  const currentSessionFinalRef = useRef('');
+  const lastNotifiedFinalRef = useRef('');
 
   const isSupported = typeof window !== 'undefined' && 
     ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window);
 
   const stopListening = useCallback(() => {
     isManuallyStoppedRef.current = true;
+    isListeningRef.current = false;
     triggerHaptic('light');
     if (recognitionRef.current) {
       try {
@@ -50,9 +72,13 @@ export function useSpeechToText(options: UseSpeechToTextOptions = {}): UseSpeech
       }
     }
     setIsListening(false);
+    setInterimTranscript('');
   }, []);
 
   const resetTranscript = useCallback(() => {
+    accumulatedSessionsRef.current = '';
+    currentSessionFinalRef.current = '';
+    lastNotifiedFinalRef.current = '';
     setTranscript('');
     setInterimTranscript('');
     setError(null);
@@ -66,7 +92,7 @@ export function useSpeechToText(options: UseSpeechToTextOptions = {}): UseSpeech
 
     triggerHaptic('medium');
 
-    // Stop any existing instance
+    // Stop any existing instance cleanly
     if (recognitionRef.current) {
       try {
         recognitionRef.current.abort();
@@ -76,6 +102,12 @@ export function useSpeechToText(options: UseSpeechToTextOptions = {}): UseSpeech
     }
 
     isManuallyStoppedRef.current = false;
+    isListeningRef.current = true;
+    accumulatedSessionsRef.current = '';
+    currentSessionFinalRef.current = '';
+    lastNotifiedFinalRef.current = '';
+    setTranscript('');
+    setInterimTranscript('');
     setError(null);
 
     try {
@@ -84,60 +116,88 @@ export function useSpeechToText(options: UseSpeechToTextOptions = {}): UseSpeech
       const recognition = new SpeechRecognitionConstructor();
 
       recognition.lang = lang;
-      // On iOS Safari, continuous=true may fail early or drop out; using continuous if supported
       recognition.continuous = continuous;
       recognition.interimResults = interimResults;
       recognition.maxAlternatives = 1;
 
       recognition.onstart = () => {
         setIsListening(true);
+        isListeningRef.current = true;
       };
 
       recognition.onresult = (event: any) => {
-        let finalChunk = '';
-        let currentInterim = '';
+        // In the Web Speech API, event.results contains the complete list of results
+        // for the current active recognition session from 0 to results.length - 1.
+        // Looping from 0 and taking all isFinal items gives the full finalized transcript so far,
+        // preventing the classic Android bug of event.resultIndex being 0 and re-concatenating previous words!
+        let sessionFinal = '';
+        let sessionInterim = '';
 
-        for (let i = event.resultIndex; i < event.results.length; ++i) {
+        for (let i = 0; i < event.results.length; i++) {
           const res = event.results[i];
-          const text = res[0]?.transcript || '';
+          if (!res || !res[0]) continue;
+          const text = res[0].transcript || '';
           if (res.isFinal) {
-            finalChunk += text + ' ';
+            sessionFinal += text + ' ';
           } else {
-            currentInterim += text;
+            sessionInterim += text;
           }
         }
 
-        if (finalChunk) {
+        currentSessionFinalRef.current = sessionFinal;
+
+        const combinedFinal = (accumulatedSessionsRef.current + ' ' + sessionFinal).trim();
+        const cleanedFinal = cleanAndDeduplicate(combinedFinal);
+        const cleanedInterim = cleanAndDeduplicate(sessionInterim);
+
+        setTranscript(cleanedFinal);
+        setInterimTranscript(cleanedInterim);
+
+        if (cleanedFinal && cleanedFinal !== lastNotifiedFinalRef.current) {
+          lastNotifiedFinalRef.current = cleanedFinal;
           triggerHaptic('light');
-          setTranscript(prev => {
-            const updated = (prev + ' ' + finalChunk).trim();
-            if (onFinalResult) {
-              onFinalResult(updated);
-            }
-            return updated;
-          });
+          if (onFinalResult) {
+            onFinalResult(cleanedFinal);
+          }
         }
-        setInterimTranscript(currentInterim);
       };
 
       recognition.onerror = (event: any) => {
         console.warn('Speech recognition error:', event.error);
         if (event.error === 'not-allowed') {
           setError('Permissão de microfone negada. Permita o acesso nas configurações do navegador.');
-          toast.error('Permissão de microfone necessária para falar com a Iza.');
+          toast.error('Permissão de microfone necessária para falar por voz.');
         } else if (event.error === 'no-speech') {
           // Normal timeout if user paused talking
         } else if (event.error !== 'aborted') {
           setError(`Erro no reconhecimento: ${event.error}`);
         }
         setIsListening(false);
+        isListeningRef.current = false;
       };
 
       recognition.onend = () => {
-        if (!isManuallyStoppedRef.current && continuous) {
-          // If stopped unexpectedly on mobile while still marked listening, allow graceful finish
+        // Commit session transcript
+        if (currentSessionFinalRef.current) {
+          accumulatedSessionsRef.current = (
+            accumulatedSessionsRef.current + ' ' + currentSessionFinalRef.current
+          ).trim();
+          currentSessionFinalRef.current = '';
         }
+        setInterimTranscript('');
+
+        // If stopped by browser due to silence, but user hasn't pressed stop and continuous is desired:
+        if (!isManuallyStoppedRef.current && continuous && isListeningRef.current) {
+          try {
+            recognition.start();
+            return;
+          } catch {
+            // Fallback: stop listening if unable to restart
+          }
+        }
+
         setIsListening(false);
+        isListeningRef.current = false;
       };
 
       recognitionRef.current = recognition;
@@ -146,6 +206,7 @@ export function useSpeechToText(options: UseSpeechToTextOptions = {}): UseSpeech
       console.error('Failed to start speech recognition:', err);
       setError(err?.message || 'Falha ao iniciar microfone.');
       setIsListening(false);
+      isListeningRef.current = false;
     }
   }, [isSupported, lang, continuous, interimResults, onFinalResult]);
 

@@ -204,26 +204,48 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ fullScreen = false }) => 
   const [isVoiceSettingsOpen, setIsVoiceSettingsOpen] = useState(false);
 
   // Mobile Voice Recognition for fast audio interaction with Iza
+  const voiceBaseTextRef = useRef('');
+
   const {
     isListening,
     startListening,
     stopListening,
     resetTranscript,
+    transcript,
+    interimTranscript,
     isSupported: isSpeechSupported
   } = useSpeechToText({
-    onFinalResult: (transcriptChunk) => {
-      setInput(prev => {
-        const trimmed = prev.trim();
-        return trimmed ? `${trimmed} ${transcriptChunk}` : transcriptChunk;
-      });
-    }
+    lang: 'pt-BR',
+    continuous: true,
+    interimResults: true,
   });
+
+  // Sync speech recognition live into input field
+  useEffect(() => {
+    if (isListening) {
+      const live = (transcript + ' ' + interimTranscript).trim();
+      if (live) {
+        if (voiceBaseTextRef.current) {
+          setInput(`${voiceBaseTextRef.current} ${live}`);
+        } else {
+          setInput(live);
+        }
+      }
+    }
+  }, [transcript, interimTranscript, isListening]);
 
   const handleToggleVoiceRecording = () => {
     if (isListening) {
       stopListening();
     } else {
+      if (!isSpeechSupported) {
+        toast.error('Reconhecimento de voz não suportado neste navegador.');
+        return;
+      }
+      voiceBaseTextRef.current = input.trim();
+      resetTranscript();
       startListening();
+      toast.info('Ouvindo você... Fale sua dúvida ou situação.');
     }
   };
 

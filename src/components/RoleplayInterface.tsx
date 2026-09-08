@@ -148,12 +148,18 @@ const RoleplayInterface: React.FC = () => {
     interimResults: true,
   });
 
+  const voiceBaseTextRef = useRef('');
+
   // Sync speech recognition live into input field
   useEffect(() => {
     if (isListening) {
       const live = (transcript + ' ' + interimTranscript).trim();
       if (live) {
-        setInput(live);
+        if (voiceBaseTextRef.current) {
+          setInput(`${voiceBaseTextRef.current} ${live}`);
+        } else {
+          setInput(live);
+        }
       }
     }
   }, [transcript, interimTranscript, isListening]);
@@ -166,6 +172,7 @@ const RoleplayInterface: React.FC = () => {
         toast.error('Reconhecimento de voz não suportado neste navegador.');
         return;
       }
+      voiceBaseTextRef.current = input.trim();
       resetTranscript();
       startListening();
       toast.info('Gravando sua voz... Fale sua resposta como consultora.');
