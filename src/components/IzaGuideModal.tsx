@@ -22,12 +22,17 @@ import {
   PlusSquare,
   MoreVertical,
   CheckCircle2,
-  PhoneCall
+  PhoneCall,
+  Download,
+  Sun,
+  ArrowDown,
+  Info
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { clsx } from 'clsx';
 import { toast } from 'sonner';
 import { triggerHaptic } from '../utils/haptics';
+import { usePWAInstall } from '../hooks/usePWAInstall';
 
 interface IzaGuideModalProps {
   isOpen: boolean;
@@ -43,6 +48,24 @@ export const IzaGuideModal: React.FC<IzaGuideModalProps> = ({
   const [activeTab, setActiveTab] = useState<'conducao' | 'recursos' | 'app-web' | 'suporte'>(defaultTab);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [copiedPhone, setCopiedPhone] = useState(false);
+
+  const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
+
+  const handleDirectInstall = async () => {
+    triggerHaptic('selection');
+    if (isInstallable) {
+      const success = await install();
+      if (success) {
+        toast.success('Aplicativo instalado com sucesso!');
+      }
+    } else if (isIOS) {
+      toast.info('No iPhone: toque no ícone de Compartilhar do Safari e em "Adicionar à Tela de Início".');
+    } else if (isInstalled) {
+      toast.success('O aplicativo já está instalado no seu dispositivo!');
+    } else {
+      toast.info('Toque no ícone de Download (seta para baixo) destacado no topo do sistema.');
+    }
+  };
 
   // Synchronize defaultTab if changed on open
   useEffect(() => {
@@ -461,6 +484,164 @@ export const IzaGuideModal: React.FC<IzaGuideModalProps> = ({
                       Funciona como um aplicativo nativo no iPhone e Android, em tela cheia, sem barras de navegador, pronto ao lado do seu WhatsApp no celular.
                     </p>
                   </div>
+                </div>
+              </div>
+
+              {/* ⭐ O ATALHO MAIS RÁPIDO: BOTÃO BAIXAR APP DIRETO NO TOPO (COM CÍRCULO E SETA) */}
+              <div className="p-4 sm:p-6 rounded-3xl bg-gradient-to-b from-vertus-card via-vertus-card/95 to-vertus-bg border-2 border-vertus-gold/40 light:border-amber-300 shadow-xl space-y-4 relative overflow-hidden">
+                {/* Subtle ambient lighting */}
+                <div className="absolute -top-10 -right-10 w-48 h-48 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+                <div className="absolute -bottom-10 -left-10 w-48 h-48 bg-vertus-gold/10 rounded-full blur-3xl pointer-events-none" />
+
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-vertus-gray/50 light:border-stone-200 pb-3">
+                  <div className="flex items-center gap-2">
+                    <span className="p-1.5 rounded-xl bg-emerald-500/20 text-emerald-400 light:text-emerald-700 light:bg-emerald-100">
+                      <Download className="w-4 h-4" />
+                    </span>
+                    <div>
+                      <h3 className="text-sm font-bold text-vertus-white light:text-stone-950 flex items-center gap-1.5">
+                        O Atalho Mais Rápido: Botão "Baixar App" Direto no Topo
+                      </h3>
+                      <p className="text-[11px] text-emerald-400 light:text-emerald-700 font-semibold">
+                        Instalação em 1 toque sem precisar abrir menus do navegador
+                      </p>
+                    </div>
+                  </div>
+                  <span className="self-start sm:self-auto px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 light:bg-emerald-100 light:text-emerald-800 border border-emerald-500/30 uppercase tracking-wider">
+                    Recomendado
+                  </span>
+                </div>
+
+                {/* VISUAL ILUSTRATIVO IDÊNTICO AO PRINT (TOPO DA TELA COM CÍRCULO E SETA VERDE) */}
+                <div className="rounded-2xl bg-vertus-bg/95 light:bg-stone-900 border border-vertus-gray/80 p-3 sm:p-4 space-y-3 shadow-inner">
+                  <div className="flex items-center justify-between text-[10px] text-vertus-white/50 px-1 font-mono">
+                    <span>Barra superior do aplicativo da Iza:</span>
+                    <span className="text-emerald-400 font-semibold flex items-center gap-1">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
+                      Canto superior direito
+                    </span>
+                  </div>
+
+                  {/* Header Bar Mockup */}
+                  <div className="rounded-xl bg-vertus-card/90 light:bg-stone-950/95 border border-vertus-gray/60 p-2.5 sm:p-3 flex items-center justify-between gap-2 shadow-md relative">
+                    {/* Left: Brand */}
+                    <div className="flex items-center gap-2 min-w-0">
+                      <div className="flex flex-col text-left shrink-0">
+                        <span className="font-serif font-bold text-[11px] sm:text-xs text-vertus-gold tracking-[0.2em] leading-none">
+                          VERTUS
+                        </span>
+                        <span className="text-[6.5px] sm:text-[7px] font-sans font-semibold tracking-[0.25em] text-vertus-sidebar-text/60 uppercase mt-0.5 leading-none">
+                          PERFORMANCE
+                        </span>
+                      </div>
+                      <div className="h-3.5 w-[1px] bg-vertus-gray/60 shrink-0" />
+                      <div className="min-w-0">
+                        <span className="text-[10px] sm:text-[11px] font-semibold text-vertus-white truncate block">
+                          Iza • Mentora Comercial
+                        </span>
+                        <div className="flex items-center gap-1">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+                          <span className="text-[8px] sm:text-[8.5px] text-vertus-gold font-medium uppercase tracking-wider">Online 24/7</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Right: Controls with circled download button */}
+                    <div className="flex items-center gap-2 shrink-0">
+                      {/* Sun theme icon mock */}
+                      <div className="w-7 h-7 rounded-full bg-vertus-gray/60 border border-vertus-gold/20 flex items-center justify-center text-vertus-gold opacity-60">
+                        <Sun className="w-3.5 h-3.5" />
+                      </div>
+
+                      {/* Circled Download button - Exact representation of user's green drawing */}
+                      <div className="relative flex items-center justify-center">
+                        {/* Glow & highlighted green ring */}
+                        <div className="absolute -inset-2.5 sm:-inset-3 rounded-full border-[2.5px] border-emerald-400 bg-emerald-500/20 animate-pulse shadow-[0_0_20px_rgba(52,211,153,0.7)] pointer-events-none z-10" />
+
+                        <button
+                          onClick={handleDirectInstall}
+                          className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-vertus-gold/25 border border-vertus-gold/60 text-vertus-gold flex items-center justify-center hover:scale-105 active:scale-95 transition-all cursor-pointer relative z-20 shadow-md"
+                          title="Clique para testar o atalho direto"
+                        >
+                          <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-vertus-gold animate-bounce" />
+                        </button>
+                      </div>
+
+                      {/* User Avatar mock */}
+                      <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-stone-900 border border-vertus-gold/60 flex items-center justify-center text-[10px] font-bold text-vertus-gold shadow-sm">
+                        CA
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Visual Arrow & Callout Box */}
+                  <div className="pt-1 flex items-start gap-2.5 bg-emerald-950/40 light:bg-emerald-900/25 border border-emerald-500/40 rounded-xl p-3">
+                    <div className="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+                      <ArrowDown className="w-4 h-4 animate-bounce" />
+                    </div>
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <p className="text-xs font-bold text-emerald-300 light:text-emerald-200 flex items-center gap-1.5 flex-wrap">
+                        <span>🟢 Círculo Verde:</span>
+                        <span>Toque no botão com a setinha para baixo</span>
+                      </p>
+                      <p className="text-[11px] text-vertus-white/80 light:text-stone-300 leading-relaxed">
+                        Este botão fica permanentemente no topo direito do sistema. Ao clicar nele, você não precisa procurar opções em menus externos: o aplicativo se instala direto no seu celular ou computador!
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Practical Step-by-Step Instructions for the Shortcut */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                  <div className="p-3 rounded-xl bg-vertus-bg/60 light:bg-stone-50 border border-vertus-gray/60 light:border-stone-200 space-y-1">
+                    <div className="flex items-center gap-1.5 font-bold text-vertus-white light:text-stone-900">
+                      <span className="w-5 h-5 rounded-full bg-vertus-gold/20 text-vertus-gold light:bg-amber-100 light:text-amber-900 text-[10px] flex items-center justify-center font-bold">1</span>
+                      <span>Onde Encontrar</span>
+                    </div>
+                    <p className="text-[11px] text-vertus-white/70 light:text-stone-600 leading-relaxed">
+                      Olhe no canto superior direito do aplicativo, logo ao lado do botão de sol/lua e da sua foto.
+                    </p>
+                  </div>
+
+                  <div className="p-3 rounded-xl bg-vertus-bg/60 light:bg-stone-50 border border-vertus-gray/60 light:border-stone-200 space-y-1">
+                    <div className="flex items-center gap-1.5 font-bold text-vertus-white light:text-stone-900">
+                      <span className="w-5 h-5 rounded-full bg-vertus-gold/20 text-vertus-gold light:bg-amber-100 light:text-amber-900 text-[10px] flex items-center justify-center font-bold">2</span>
+                      <span>Toque no Ícone</span>
+                    </div>
+                    <p className="text-[11px] text-vertus-white/70 light:text-stone-600 leading-relaxed">
+                      Toque no círculo com a seta de download. No Android/PC, a janela de confirmação abre na hora.
+                    </p>
+                  </div>
+
+                  <div className="p-3 rounded-xl bg-vertus-bg/60 light:bg-stone-50 border border-vertus-gray/60 light:border-stone-200 space-y-1">
+                    <div className="flex items-center gap-1.5 font-bold text-vertus-white light:text-stone-900">
+                      <span className="w-5 h-5 rounded-full bg-vertus-gold/20 text-vertus-gold light:bg-amber-100 light:text-amber-900 text-[10px] flex items-center justify-center font-bold">3</span>
+                      <span>Confirme "Instalar"</span>
+                    </div>
+                    <p className="text-[11px] text-vertus-white/70 light:text-stone-600 leading-relaxed">
+                      Confirme e pronto! O ícone da Vertus fica na sua tela de início, pronto para uso diário em tela cheia.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Direct Action Button to Trigger the Installation Shortcut Right Now */}
+                <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-vertus-bg/40 light:bg-stone-50 p-3 sm:p-4 rounded-2xl border border-vertus-gray/60 light:border-stone-200">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                    <span className="text-xs text-vertus-white/80 light:text-stone-700">
+                      {isInstalled
+                        ? 'Você já está utilizando a versão instalada deste aplicativo.'
+                        : 'Você pode testar esse atalho agora mesmo clicando no botão ao lado:'}
+                    </span>
+                  </div>
+
+                  <button
+                    onClick={handleDirectInstall}
+                    className="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-vertus-bg font-bold text-xs flex items-center justify-center gap-2 shadow-md active:scale-95 transition-all cursor-pointer whitespace-nowrap"
+                  >
+                    <Download className="w-4 h-4 text-vertus-bg" />
+                    <span>{isInstalled ? 'App Já Instalado' : 'Testar Atalho / Baixar Agora'}</span>
+                  </button>
                 </div>
               </div>
 

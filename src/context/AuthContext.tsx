@@ -70,6 +70,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const unsub = onSnapshot(userRef, (snapshot) => {
         if (snapshot.exists()) {
           const userData = snapshot.data() as User;
+          
+          // If non-admin user access has expired, automatically end session
+          if (userData.role !== 'VERTUS_ADMIN' && userData.expiresAt && isAfter(new Date(), new Date(userData.expiresAt))) {
+            toast.error('Seu período de acesso expirou. Entre em contato com o administrador.');
+            setUser(null);
+            localStorage.removeItem('vertus_current_user');
+            localStorage.removeItem('vertus_token');
+            return;
+          }
+
           // Only update if data is different to avoid infinite loops
           setUser(prev => {
             if (!prev) return userData;
@@ -78,6 +88,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             return userData;
           });
           localStorage.setItem('vertus_current_user', JSON.stringify(userData));
+        } else {
+          // Document was removed from Firestore (access revoked/deleted by admin)
+          if (user.role !== 'VERTUS_ADMIN' && user.email !== 'admin@vertus.com.br') {
+            toast.error('Seu acesso ao sistema foi revogado pelo administrador.');
+            setUser(null);
+            localStorage.removeItem('vertus_current_user');
+            localStorage.removeItem('vertus_token');
+          }
         }
       }, (error) => {
         console.warn('User data listener error:', error);

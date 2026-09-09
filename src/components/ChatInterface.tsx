@@ -973,7 +973,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ fullScreen = false }) => 
                       Como conduzir a Iza com máxima assertividade?
                     </p>
                     <p className="text-[11px] text-vertus-white/70 light:text-stone-600 mt-1 leading-relaxed">
-                      Exemplos práticos de prompts, envio de prints, instalação no celular e suporte direto.
+                      Exemplos de prompts, envio de prints, atalho para baixar o app e suporte direto.
                     </p>
                   </div>
                 </div>

@@ -1,6 +1,10 @@
 import React, { useState } from 'react';
 import { useData } from '../context/DataContext';
 import { Objection, User as UserType } from '../types';
+import api from '../services/api';
+import { db } from '../firebase';
+import { doc, setDoc, deleteDoc } from 'firebase/firestore';
+import { sanitizeForFirestore } from '../utils/firestoreUtils';
 import { 
   Shield, 
   Plus, 
@@ -132,10 +136,19 @@ const Admin: React.FC = () => {
   };
 
   // Save User
-  const saveUser = (e: React.FormEvent) => {
+  const saveUser = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingUser?.name || !editingUser?.email) {
       toast.error('Nome e E-mail são obrigatórios');
+      return;
+    }
+
+    const normalizedEmail = editingUser.email.toLowerCase().trim();
+
+    // Check for duplicate email across other users
+    const emailConflict = users.find(u => u.email.toLowerCase().trim() === normalizedEmail && u.id !== editingUser.id);
+    if (emailConflict) {
+      toast.error(`Já existe um usuário cadastrado com o e-mail "${normalizedEmail}" (${emailConflict.name}).`);
       return;
     }
 
@@ -145,17 +158,34 @@ const Admin: React.FC = () => {
       const oldUser = users.find(u => u.id === editingUser.id);
       let expiresAt = editingUser.expiresAt;
       
-      if (editingUser.accessDuration !== oldUser?.accessDuration) {
-        if (editingUser.accessDuration === 'LIFETIME') {
-          expiresAt = undefined;
-        } else if (editingUser.accessDuration) {
-          expiresAt = addDays(new Date(), parseInt(editingUser.accessDuration)).toISOString();
-        }
+      const isCurrentlyExpired = oldUser?.expiresAt && isAfter(new Date(), new Date(oldUser.expiresAt));
+
+      if (editingUser.accessDuration === 'LIFETIME') {
+        expiresAt = undefined;
+      } else if (editingUser.accessDuration && (editingUser.accessDuration !== oldUser?.accessDuration || isCurrentlyExpired)) {
+        expiresAt = addDays(new Date(), parseInt(editingUser.accessDuration)).toISOString();
       }
 
-      updatedUsers = users.map(u => u.id === editingUser.id ? { ...u, ...editingUser, expiresAt } as UserType : u);
+      const updatedUser = { 
+        ...oldUser, 
+        ...editingUser, 
+        name: editingUser.name?.trim() || oldUser?.name || '',
+        email: normalizedEmail,
+        password: editingUser.password || oldUser?.password || '123456',
+        expiresAt 
+      } as UserType;
+
+      updatedUsers = users.map(u => u.id === editingUser.id ? updatedUser : u);
       setUsers(updatedUsers);
       toast.success('Dados do usuário atualizados!');
+
+      // Direct Firestore write for immediate durability
+      try {
+        const userRef = doc(db, 'users', updatedUser.id);
+        await setDoc(userRef, sanitizeForFirestore(updatedUser), { merge: true });
+      } catch (fsErr) {
+        console.warn('Direct Firestore save failed, relying on syncAdminData:', fsErr);
+      }
     } else {
       const now = new Date();
       let expiresAt: string | undefined = undefined;
@@ -164,10 +194,11 @@ const Admin: React.FC = () => {
         expiresAt = addDays(now, parseInt(editingUser.accessDuration)).toISOString();
       }
 
+      const newUserId = `usr_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
       const newUser: UserType = {
-        id: Math.random().toString(36).substring(2, 9),
-        name: editingUser.name,
-        email: editingUser.email.toLowerCase().trim(),
+        id: newUserId,
+        name: editingUser.name.trim(),
+        email: normalizedEmail,
         password: editingUser.password || '123456',
         role: editingUser.role || 'CONSULTOR',
         points: 0,
@@ -190,52 +221,54 @@ const Admin: React.FC = () => {
       updatedUsers = [...users, newUser];
       setUsers(updatedUsers);
       toast.success('Novo usuário liberado com sucesso!');
+
+      // Direct Firestore write for immediate durability
+      try {
+        const userRef = doc(db, 'users', newUser.id);
+        await setDoc(userRef, sanitizeForFirestore(newUser), { merge: true });
+      } catch (fsErr) {
+        console.warn('Direct Firestore save failed, relying on syncAdminData:', fsErr);
+      }
     }
     
     syncAdminData({ users: updatedUsers });
     setIsEditingUser(false);
   };
 
-  // Identify admins and consolidate duplicates to maintain only 1 master admin
-  const adminUsers = users.filter(u => u.role === 'VERTUS_ADMIN' || (u.email && u.email.toLowerCase().includes('admin@vertus')));
-  const primaryAdmin = adminUsers.find(u => u.email?.toLowerCase() === 'admin@vertus.com.br') || 
-                       adminUsers.find(u => u.id === '4') || 
-                       adminUsers[0];
+  const quickRenewUser = async (userId: string, duration: string = '30') => {
+    const targetUser = users.find(u => u.id === userId);
+    if (!targetUser) return;
 
-  // Auto-consolidate multiple admin entries if found
-  React.useEffect(() => {
-    if (adminUsers.length > 1 && primaryAdmin) {
-      console.log(`[Admin] Auto-consolidating ${adminUsers.length} admin accounts to single master admin.`);
-      const consolidated = [
-        primaryAdmin,
-        ...users.filter(u => u.role !== 'VERTUS_ADMIN' && !(u.email && u.email.toLowerCase().includes('admin@vertus')))
-      ];
-      setUsers(consolidated);
-      syncAdminData({ users: consolidated });
-      toast.info('Cadastros admin duplicados foram consolidados automaticamente em 1 único Administrador.');
+    let expiresAt: string | undefined = undefined;
+    if (duration !== 'LIFETIME') {
+      expiresAt = addDays(new Date(), parseInt(duration)).toISOString();
     }
-  }, [users.length, adminUsers.length]);
 
-  const handleManualConsolidateAdmins = () => {
-    if (adminUsers.length <= 1 || !primaryAdmin) {
-      toast.info('Já existe apenas 1 cadastro de Administrador ativo.');
-      return;
+    const updated = users.map(u => u.id === userId ? {
+      ...u,
+      accessDuration: duration as any,
+      expiresAt
+    } : u);
+
+    setUsers(updated);
+    const renewedUser = updated.find(u => u.id === userId);
+    if (renewedUser) {
+      try {
+        await setDoc(doc(db, 'users', userId), sanitizeForFirestore(renewedUser), { merge: true });
+      } catch (e) {
+        console.warn('Could not update Firestore directly:', e);
+      }
     }
-    const consolidated = [
-      primaryAdmin,
-      ...users.filter(u => u.role !== 'VERTUS_ADMIN' && !(u.email && u.email.toLowerCase().includes('admin@vertus')))
-    ];
-    setUsers(consolidated);
-    syncAdminData({ users: consolidated });
-    toast.success('Cadastros admin duplicados consolidados com sucesso!');
+    syncAdminData({ users: updated });
+    toast.success(`Acesso de ${targetUser.name} renovado com sucesso!`);
   };
 
-  const deleteUser = (id: string) => {
+  const deleteUser = async (id: string) => {
     const user = users.find(u => u.id === id);
-    const totalAdmins = users.filter(u => u.role === 'VERTUS_ADMIN' || (u.email && u.email.toLowerCase().includes('admin@vertus'))).length;
+    const totalAdmins = users.filter(u => u.role === 'VERTUS_ADMIN').length;
     
-    // Protect only the single remaining admin
-    if ((user?.role === 'VERTUS_ADMIN' || (user?.email && user.email.toLowerCase().includes('admin@vertus'))) && totalAdmins <= 1) {
+    // Protect only if trying to delete the single remaining admin
+    if (user?.role === 'VERTUS_ADMIN' && totalAdmins <= 1) {
       toast.error('O sistema precisa manter pelo menos um Administrador Principal.');
       return;
     }
@@ -243,7 +276,16 @@ const Admin: React.FC = () => {
     const newUsers = users.filter(u => u.id !== id);
     setUsers(newUsers);
     setUserToDelete(null);
-    syncAdminData({ users: newUsers });
+    try {
+      await deleteDoc(doc(db, 'users', id));
+    } catch (fsErr) {
+      console.warn('Direct Firestore delete failed:', fsErr);
+    }
+    try {
+      await api.delete('/users/' + id);
+    } catch (apiErr) {
+      console.warn('Server delete failed:', apiErr);
+    }
     toast.success('Acesso do usuário revogado e removido');
   };
 
@@ -393,6 +435,16 @@ const Admin: React.FC = () => {
                     </div>
 
                     <div className="flex items-center justify-end gap-2 pt-0.5">
+                      {isExpired && (
+                        <button 
+                          onClick={() => quickRenewUser(u.id, '30')}
+                          className="px-2.5 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer"
+                          title="Renovar Acesso (+30 Dias)"
+                        >
+                          <RotateCcw className="w-3.5 h-3.5" />
+                          <span>+30d</span>
+                        </button>
+                      )}
                       <button 
                         onClick={() => {
                           setEditingUser(u);
@@ -506,6 +558,16 @@ const Admin: React.FC = () => {
                         </td>
                         <td className="px-4 sm:px-6 py-3.5 text-right">
                           <div className="flex items-center justify-end gap-1.5">
+                            {isExpired && (
+                              <button 
+                                onClick={() => quickRenewUser(u.id, '30')}
+                                title="Renovar Acesso (+30 Dias)"
+                                className="px-2 py-1 bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 rounded-lg transition-colors cursor-pointer flex items-center gap-1 text-xs font-semibold"
+                              >
+                                <RotateCcw className="w-3.5 h-3.5" />
+                                <span>+30d</span>
+                              </button>
+                            )}
                             <button 
                               onClick={() => {
                                 setEditingUser(u);
@@ -828,6 +890,31 @@ const Admin: React.FC = () => {
                     </select>
                   </div>
                 </div>
+
+                {editingUser.id && (
+                  <div className={clsx(
+                    "p-3 rounded-xl border text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2",
+                    editingUser.expiresAt && isAfter(new Date(), new Date(editingUser.expiresAt))
+                      ? "bg-red-500/10 border-red-500/30 text-red-300"
+                      : "bg-emerald-500/10 border-emerald-500/30 text-emerald-300"
+                  )}>
+                    <div className="flex items-center gap-2">
+                      <Calendar className="w-4 h-4 shrink-0" />
+                      <span>
+                        {editingUser.expiresAt 
+                          ? (isAfter(new Date(), new Date(editingUser.expiresAt))
+                              ? `Acesso expirado em ${format(new Date(editingUser.expiresAt), 'dd/MM/yyyy', { locale: ptBR })}`
+                              : `Acesso ativo até ${format(new Date(editingUser.expiresAt), 'dd/MM/yyyy', { locale: ptBR })}`)
+                          : 'Acesso Vitalício Ativo'}
+                      </span>
+                    </div>
+                    {editingUser.expiresAt && isAfter(new Date(), new Date(editingUser.expiresAt)) && (
+                      <span className="font-bold text-[10px] bg-red-500/20 px-2 py-0.5 rounded-full uppercase tracking-wider text-red-200 self-start sm:self-auto">
+                        Selecione período para renovar
+                      </span>
+                    )}
+                  </div>
+                )}
 
                 <div className="flex items-center justify-end gap-3 pt-4 border-t border-vertus-gray">
                   <button

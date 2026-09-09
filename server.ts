@@ -11,7 +11,18 @@ import jwt from 'jsonwebtoken';
 import { GoogleGenAI } from '@google/genai';
 import { INITIAL_TRACKS, OBJECTIONS, INITIAL_ACTIVITIES, MOCK_USERS } from './src/data/mockData';
 import { initializeApp as initializeFirebaseApp } from 'firebase/app';
-import { getFirestore, setLogLevel, collection, getDocs, doc, getDoc, setDoc, deleteDoc, query, where, limit } from 'firebase/firestore';
+import { getFirestore, setLogLevel, collection, getDocs, doc, getDoc, setDoc, deleteDoc, writeBatch, query, where, limit } from 'firebase/firestore';
+
+function sanitizeForFirestore(obj: any): any {
+  if (obj === null || typeof obj !== 'object') return obj;
+  if (Array.isArray(obj)) return obj.map(sanitizeForFirestore);
+  const sanitized: any = {};
+  Object.keys(obj).forEach(key => {
+    const value = obj[key];
+    if (value !== undefined) sanitized[key] = sanitizeForFirestore(value);
+  });
+  return sanitized;
+}
 
 // Silence benign internal gRPC/Firestore idle stream disconnect logs in Node environment
 setLogLevel('silent');
@@ -603,15 +614,23 @@ const mockStore = {
 const PERSISTENCE_PATH = path.join(__dirname, 'database', 'data', 'persistence.json');
 const MEDIA_PATH = path.join(__dirname, 'database', 'data', 'media');
 
-const deduplicateAdminUsers = (userList: any[]) => {
+const deduplicateUsersByEmail = (userList: any[]) => {
   if (!Array.isArray(userList)) return [];
-  const adminUsers = userList.filter((u: any) => u.role === 'VERTUS_ADMIN' || (u.email && u.email.toLowerCase().includes('admin@vertus')));
-  if (adminUsers.length > 1) {
-    const primaryAdmin = adminUsers.find((u: any) => u.email?.toLowerCase() === 'admin@vertus.com.br') || adminUsers[0];
-    const otherUsers = userList.filter((u: any) => u.role !== 'VERTUS_ADMIN' && !(u.email && u.email.toLowerCase().includes('admin@vertus')));
-    return [primaryAdmin, ...otherUsers];
+  const seenEmails = new Set<string>();
+  const uniqueUsers: any[] = [];
+  for (const u of userList) {
+    if (!u) continue;
+    const emailNorm = (u.email || '').trim().toLowerCase();
+    if (!emailNorm) {
+      uniqueUsers.push(u);
+      continue;
+    }
+    if (!seenEmails.has(emailNorm)) {
+      seenEmails.add(emailNorm);
+      uniqueUsers.push(u);
+    }
   }
-  return userList;
+  return uniqueUsers;
 };
 
 const loadPersistence = () => {
@@ -626,7 +645,7 @@ const loadPersistence = () => {
     if (fs.existsSync(PERSISTENCE_PATH)) {
       const data = JSON.parse(fs.readFileSync(PERSISTENCE_PATH, 'utf8'));
       if (data.users) {
-        mockStore.users = deduplicateAdminUsers(data.users);
+        mockStore.users = deduplicateUsersByEmail(data.users);
       }
       if (data.tracks) mockStore.tracks = data.tracks;
       if (data.objections && Array.isArray(data.objections) && data.objections.length >= 24) {
@@ -677,13 +696,22 @@ try {
 
 async function fetchUserFromFirestoreByEmail(email: string): Promise<any | null> {
   if (!dbFirestore) return null;
+  const targetEmail = email.trim().toLowerCase();
   try {
     const usersColl = collection(dbFirestore, 'users');
-    const q = query(usersColl, where('email', '==', email.trim().toLowerCase()), limit(1));
+    const q = query(usersColl, where('email', '==', targetEmail), limit(1));
     const snapshot = await getDocs(q);
     if (!snapshot.empty) {
-      const docData = snapshot.docs[0].data();
-      return docData;
+      const docSnap = snapshot.docs[0];
+      return { id: docSnap.id, ...docSnap.data() };
+    }
+    // Fallback: scan in case of casing differences in stored emails
+    const allUsersSnap = await getDocs(usersColl);
+    for (const docSnap of allUsersSnap.docs) {
+      const data = docSnap.data();
+      if (data.email && data.email.trim().toLowerCase() === targetEmail) {
+        return { id: docSnap.id, ...data };
+      }
     }
   } catch (err) {
     console.error(`Error querying user ${email} from Firestore:`, err);
@@ -697,25 +725,50 @@ async function loadFromFirestore() {
   try {
     // 1. Hydrate Users
     const usersSnapshot = await getDocs(collection(dbFirestore, 'users'));
+    const dbUsers: any[] = [];
     if (!usersSnapshot.empty) {
-      const dbUsers: any[] = [];
       usersSnapshot.forEach(docSnap => {
-        dbUsers.push(docSnap.data());
+        dbUsers.push({ id: docSnap.id, ...docSnap.data() });
       });
-      
-      // Preserve default mock users if they are not in the Firestore users collection
-      const mergedUsers = [...dbUsers];
-      for (const defaultUser of MOCK_USERS) {
-        if (!mergedUsers.some(u => u.email && u.email.trim().toLowerCase() === defaultUser.email.trim().toLowerCase())) {
-          mergedUsers.push(defaultUser);
-        }
-      }
-      mockStore.users = deduplicateAdminUsers(mergedUsers);
-      console.log(`Loaded ${dbUsers.length} users from Firestore and merged default mock users. Total in memory: ${mockStore.users.length}`);
-    } else {
-      // If Firestore users collection is empty, keep default mock users
-      mockStore.users = deduplicateAdminUsers([...MOCK_USERS]);
     }
+
+    // Merge existing mockStore.users (from persistence.json) with Firestore users
+    const mergedMap = new Map<string, any>();
+    (mockStore.users || []).forEach((u: any) => {
+      const email = (u.email || '').toLowerCase().trim();
+      if (email) mergedMap.set(email, u);
+      else if (u.id) mergedMap.set(u.id, u);
+    });
+
+    dbUsers.forEach(u => {
+      const email = (u.email || '').toLowerCase().trim();
+      if (email) {
+        const existing = mergedMap.get(email);
+        mergedMap.set(email, { ...existing, ...u });
+      } else if (u.id) {
+        mergedMap.set(u.id, u);
+      }
+    });
+
+    // Ensure master admin is guaranteed even if missing
+    const defaultAdmin = MOCK_USERS.find(u => u.role === 'VERTUS_ADMIN' || u.email === 'admin@vertus.com.br');
+    if (defaultAdmin && !Array.from(mergedMap.values()).some((u: any) => (u.email || '').toLowerCase().trim() === 'admin@vertus.com.br')) {
+      mergedMap.set('admin@vertus.com.br', defaultAdmin);
+    }
+
+    mockStore.users = deduplicateUsersByEmail(Array.from(mergedMap.values()));
+    savePersistence();
+
+    // Re-sync any missing users to Firestore so both stores stay fully consistent
+    for (const u of mockStore.users) {
+      try {
+        const userRef = doc(dbFirestore, 'users', u.id);
+        await setDoc(userRef, sanitizeForFirestore(u), { merge: true });
+      } catch (err) {
+        // ignore non-blocking sync error
+      }
+    }
+    console.log(`Loaded and synced ${mockStore.users.length} users between Firestore and persistence.`);
 
     // 2. Hydrate Tracks
     const tracksSnapshot = await getDocs(collection(dbFirestore, 'tracks'));
@@ -842,6 +895,8 @@ async function startServer() {
           ALTER TABLE users ADD COLUMN IF NOT EXISTS completed_module_ids JSONB DEFAULT '[]'::jsonb;
           ALTER TABLE users ADD COLUMN IF NOT EXISTS badges JSONB DEFAULT '[]'::jsonb;
           ALTER TABLE users ADD COLUMN IF NOT EXISTS certificates JSONB DEFAULT '[]'::jsonb;
+          ALTER TABLE users ADD COLUMN IF NOT EXISTS access_duration VARCHAR(50) DEFAULT 'LIFETIME';
+          ALTER TABLE users ADD COLUMN IF NOT EXISTS expires_at TIMESTAMP WITH TIME ZONE;
           ALTER TABLE users ADD COLUMN IF NOT EXISTS created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP;
           ALTER TABLE users ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP;
         `);
@@ -1126,11 +1181,11 @@ async function startServer() {
             mockStore.users.push(user);
           }
         }
-        if (!user) {
-          // Absolute fallback to default template MOCK_USERS
-          user = MOCK_USERS.find(u => u.email && (u.email.trim().toLowerCase() === email || (isMasterAdminEmail && (u.email.trim().toLowerCase() === 'admin@vertus.com.br' || u.role === 'VERTUS_ADMIN'))));
+        if (!user && isMasterAdminEmail) {
+          // Absolute fallback only for master admin to avoid lockout
+          user = MOCK_USERS.find(u => (u.email && u.email.trim().toLowerCase() === 'admin@vertus.com.br') || u.role === 'VERTUS_ADMIN');
           if (user) {
-            loginAttemptsLog.push(`${logPrefix} Found user in default MOCK_USERS template fallback.`);
+            loginAttemptsLog.push(`${logPrefix} Found master admin in default MOCK_USERS template fallback.`);
             mockStore.users.push(user);
           }
         }
@@ -1147,9 +1202,29 @@ async function startServer() {
       }
 
       const isUserMasterAdmin = user.role === 'VERTUS_ADMIN' || user.email === 'admin@vertus.com.br';
-      const isPasswordValid = user.password === password || 
+      let isPasswordValid = user.password === password || 
         (isUserMasterAdmin && (password === 'admin' || password === 'vertus123')) ||
         (user.password && user.password.startsWith('$2') && await bcrypt.compare(password, user.password));
+      
+      // If password did not match cached user, verify against Firestore for recent credential updates
+      if (!isPasswordValid && dbFirestore) {
+        loginAttemptsLog.push(`${logPrefix} Password mismatch on cached user. Fetching latest credentials from Firestore...`);
+        const freshUser = await fetchUserFromFirestoreByEmail(normalizedEmail);
+        if (freshUser) {
+          const uIdx = mockStore.users.findIndex((u: any) => u.id === freshUser.id || (u.email && u.email.trim().toLowerCase() === normalizedEmail));
+          if (uIdx >= 0) {
+            mockStore.users[uIdx] = freshUser;
+          } else {
+            mockStore.users.push(freshUser);
+          }
+          user = freshUser;
+          isPasswordValid = user.password === password || 
+            (isUserMasterAdmin && (password === 'admin' || password === 'vertus123')) ||
+            (user.password && user.password.startsWith('$2') && await bcrypt.compare(password, user.password));
+          loginAttemptsLog.push(`${logPrefix} Re-checked password with fresh Firestore user. Valid: ${isPasswordValid ? 'YES' : 'NO'}`);
+        }
+      }
+
       loginAttemptsLog.push(`${logPrefix} Password Valid: ${isPasswordValid ? 'YES' : 'NO'} (Plain match: ${user.password === password ? 'YES' : 'NO'})`);
       
       if (!isPasswordValid) {
@@ -1157,24 +1232,38 @@ async function startServer() {
         return res.status(401).json({ message: 'E-mail ou senha incorretos' + (isMock ? ' (Mock Mode)' : '') });
       }
 
+      // Check account access expiration
+      const userExpiresAt = user.expiresAt || user.expires_at;
+      if (!isUserMasterAdmin && userExpiresAt) {
+        const expirationDate = new Date(userExpiresAt);
+        if (!isNaN(expirationDate.getTime()) && new Date() > expirationDate) {
+          loginAttemptsLog.push(`${logPrefix} Final result: Access expired on ${userExpiresAt} (403)`);
+          return res.status(403).json({ 
+            message: 'Seu período de acesso expirou. Entre em contato com a administração da Vertus para renovar sua licença.' 
+          });
+        }
+      }
+
       const token = jwt.sign({ id: user.id, email: user.email, role: user.role }, JWT_SECRET);
       
       loginAttemptsLog.push(`${logPrefix} Final result: SUCCESS!`);
-
-      if (isMock) {
-        return res.json({ user, token });
-      }
 
       const { password: _, ...userWithoutPassword } = user;
       
       // Map to camelCase for frontend
       const responseUser = {
         ...userWithoutPassword,
-        completedModuleIds: user.completed_module_ids || [],
-        weeklyPoints: user.weekly_points || [],
-        themeMode: user.theme_mode || 'light',
-        clinicId: user.clinic_id || 'vertus'
+        expiresAt: user.expiresAt || user.expires_at,
+        accessDuration: user.accessDuration || user.access_duration || 'LIFETIME',
+        completedModuleIds: user.completed_module_ids || user.completedModuleIds || [],
+        weeklyPoints: user.weekly_points || user.weeklyPoints || [],
+        themeMode: user.theme_mode || user.themeMode || 'light',
+        clinicId: user.clinic_id || user.clinicId || 'vertus'
       };
+
+      if (isMock) {
+        return res.json({ user: responseUser, token });
+      }
       
       return res.json({ user: responseUser, token });
     } catch (err: any) {
@@ -1268,16 +1357,50 @@ async function startServer() {
       // Update mockStore
       if (tracks) mockStore.tracks = tracks;
       if (objections) mockStore.objections = objections;
-      if (users) {
-        // Ensure mockStore always retains any user with VERTUS_ADMIN role even if missing from the incoming payload
-        const incomingIds = new Set(users.map((u: any) => u.id));
-        const adminsToKeep = mockStore.users.filter((u: any) => u.role === 'VERTUS_ADMIN' && !incomingIds.has(u.id));
-        mockStore.users = [...users, ...adminsToKeep];
+      if (users && Array.isArray(users)) {
+        // Safely merge incoming users with existing mockStore users so none are accidentally lost
+        const mergedMap = new Map<string, any>();
+        (mockStore.users || []).forEach((u: any) => {
+          const email = (u.email || '').toLowerCase().trim();
+          if (email) mergedMap.set(email, u);
+          else if (u.id) mergedMap.set(u.id, u);
+        });
+        users.forEach((u: any) => {
+          const email = (u.email || '').toLowerCase().trim();
+          if (email) {
+            const prev = mergedMap.get(email);
+            mergedMap.set(email, { ...prev, ...u });
+          } else if (u.id) {
+            mergedMap.set(u.id, u);
+          }
+        });
+
+        // Ensure master admin is preserved
+        const hasAdmin = Array.from(mergedMap.values()).some((u: any) => u.role === 'VERTUS_ADMIN' || (u.email && u.email.trim().toLowerCase() === 'admin@vertus.com.br'));
+        if (!hasAdmin) {
+          const defaultAdmin = MOCK_USERS.find(u => u.role === 'VERTUS_ADMIN' || u.email === 'admin@vertus.com.br');
+          if (defaultAdmin) mergedMap.set('admin@vertus.com.br', defaultAdmin);
+        }
+        mockStore.users = deduplicateUsersByEmail(Array.from(mergedMap.values()));
       }
       if (config) mockStore.config = config;
       if (dailyChallenge) mockStore.dailyChallenge = dailyChallenge;
       
       savePersistence();
+
+      // Also persist users to Firestore directly from server as backup
+      if (users && Array.isArray(users) && dbFirestore) {
+        try {
+          const batch = writeBatch(dbFirestore);
+          mockStore.users.forEach((u: any) => {
+            const userRef = doc(dbFirestore, 'users', u.id);
+            batch.set(userRef, sanitizeForFirestore(u), { merge: true });
+          });
+          batch.commit().catch(e => console.error('Server Firestore user sync error:', e));
+        } catch (fsErr) {
+          console.warn('Server Firestore sync error:', fsErr);
+        }
+      }
 
       // Sync to Database if available
       if (pool && await isDbAvailable()) {
@@ -1290,15 +1413,15 @@ async function startServer() {
             const userIds = users.map(u => u.id);
             if (userIds.length > 0) {
               await client.query(
-                'DELETE FROM users WHERE role != \'VERTUS_ADMIN\' AND id NOT IN (' + 
+                'DELETE FROM users WHERE id NOT IN (' + 
                 userIds.map((_, i) => '$' + (i + 1)).join(',') + ')', 
                 userIds
               );
             }
             for (const u of users) {
               await client.query(
-                `INSERT INTO users (id, name, email, password, role, points, progress, avatar, clinic_id, phone, bio, theme, streak, level, prestige, weekly_points, completed_module_ids, badges, certificates)
-                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19)
+                `INSERT INTO users (id, name, email, password, role, points, progress, avatar, clinic_id, phone, bio, theme, streak, level, prestige, weekly_points, completed_module_ids, badges, certificates, access_duration, expires_at)
+                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21)
                  ON CONFLICT (id) DO UPDATE SET
                    name = EXCLUDED.name,
                    email = EXCLUDED.email,
@@ -1318,10 +1441,13 @@ async function startServer() {
                    completed_module_ids = EXCLUDED.completed_module_ids,
                    badges = EXCLUDED.badges,
                    certificates = EXCLUDED.certificates,
+                   access_duration = EXCLUDED.access_duration,
+                   expires_at = EXCLUDED.expires_at,
                    updated_at = CURRENT_TIMESTAMP`,
                 [
                   u.id, u.name, u.email, u.password, u.role, u.points || 0, u.progress || 0, u.avatar, u.clinicId, u.phone, u.bio, u.theme, u.streak || 0, u.level || 1, u.prestige, 
-                  JSON.stringify(u.weeklyPoints || []), JSON.stringify(u.completedModuleIds || []), JSON.stringify(u.badges || []), JSON.stringify(u.certificates || [])
+                  JSON.stringify(u.weeklyPoints || []), JSON.stringify(u.completedModuleIds || []), JSON.stringify(u.badges || []), JSON.stringify(u.certificates || []),
+                  u.accessDuration || 'LIFETIME', u.expiresAt || null
                 ]
               );
             }
@@ -2183,6 +2309,21 @@ DIRETRIZES DE SAÍDA:
     } catch (err) {
       console.error(err);
       res.status(500).json({ message: 'Erro ao buscar usuários' });
+    }
+  });
+
+  // Delete User
+  app.delete('/api/users/:id', async (req, res) => {
+    const { id } = req.params;
+    try {
+      mockStore.users = (mockStore.users || []).filter((u: any) => u.id !== id);
+      savePersistence();
+      if (dbFirestore) {
+        await deleteDoc(doc(dbFirestore, 'users', id)).catch(() => {});
+      }
+      res.json({ success: true, message: 'Usuário removido com sucesso' });
+    } catch (err: any) {
+      res.status(500).json({ error: err.message });
     }
   });
 

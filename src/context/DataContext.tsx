@@ -138,31 +138,20 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (!snapshot.empty) {
         const rawUsersData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }) as User);
         
-        // Check for duplicate admins: keep only 1 official Admin Vertus
-        const adminUsers = rawUsersData.filter(u => u.role === 'VERTUS_ADMIN' || (u.email && u.email.toLowerCase().includes('admin@vertus')));
-        if (adminUsers.length > 1) {
-          const primaryAdmin = adminUsers.find(u => u.email?.toLowerCase() === 'admin@vertus.com.br') || 
-                               adminUsers.find(u => u.id === '4') || 
-                               adminUsers[0];
-          const duplicatesToPurge = adminUsers.filter(u => u.id !== primaryAdmin.id);
-          const cleanedUsers = [
-            primaryAdmin,
-            ...rawUsersData.filter(u => u.role !== 'VERTUS_ADMIN' && !(u.email && u.email.toLowerCase().includes('admin@vertus')))
-          ];
-          setUsers(cleanedUsers);
+        // Deduplicate in memory if multiple docs share the exact same email
+        const emailMap = new Map<string, User>();
+        rawUsersData.forEach(u => {
+          const normalized = (u.email || '').toLowerCase().trim();
+          if (!normalized) {
+            emailMap.set(u.id, u);
+            return;
+          }
+          if (!emailMap.has(normalized)) {
+            emailMap.set(normalized, u);
+          }
+        });
 
-          // Purge duplicate admin documents from Firestore
-          const batch = writeBatch(db);
-          duplicatesToPurge.forEach(dup => {
-            batch.delete(doc(db, 'users', dup.id));
-          });
-          batch.commit().catch(err => {
-            console.warn('Error purging duplicate admin accounts from Firestore:', err);
-          });
-          return;
-        }
-
-        setUsers(rawUsersData);
+        setUsers(Array.from(emailMap.values()));
       } else {
         // Seed initial users into Firestore
         console.log('Seeding initial users to Firestore...');
@@ -175,14 +164,13 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
           .then(() => console.log('Successfully seeded MOCK_USERS to Firestore.'))
           .catch(err => {
             console.error('Error seeding MOCK_USERS to Firestore:', err);
-            // Non-blocking fallback
             setUsers(MOCK_USERS);
           });
       }
     }, (err) => {
       console.warn('Firestore Users Listener Error:', err.message);
-      // Fallback to MOCK_USERS if there's a permission error (e.g. for non-admin users/consultants)
-      setUsers(MOCK_USERS);
+      // Fallback to MOCK_USERS if there's a permission error
+      setUsers(prev => prev.length > 0 ? prev : MOCK_USERS);
       handleFirestoreError(err, OperationType.LIST, 'users');
     });
 
@@ -249,6 +237,32 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     } catch (objErr) {
       console.warn('Could not fetch objections from server:', objErr);
+    }
+
+    try {
+      const usersRes = await api.get('/users');
+      if (Array.isArray(usersRes.data) && usersRes.data.length > 0) {
+        setUsers(prev => {
+          const map = new Map<string, User>();
+          usersRes.data.forEach((u: User) => {
+            const email = (u.email || '').toLowerCase().trim();
+            if (email) map.set(email, u);
+            else map.set(u.id, u);
+          });
+          prev.forEach(u => {
+            const email = (u.email || '').toLowerCase().trim();
+            if (email) {
+              const existing = map.get(email);
+              map.set(email, { ...existing, ...u });
+            } else {
+              map.set(u.id, u);
+            }
+          });
+          return Array.from(map.values());
+        });
+      }
+    } catch (usersErr) {
+      console.warn('Could not fetch users from server:', usersErr);
     }
   };
 
@@ -431,29 +445,25 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       // Sync Users
-      if (data?.users) {
-        const newUserIds = new Set(data.users.map(u => u.id));
-        users.forEach(u => {
-          if (!newUserIds.has(u.id)) {
-            batch.delete(doc(db, 'users', u.id));
-          }
-        });
+      if (data?.users && Array.isArray(data.users)) {
         data.users.forEach(user => {
           const userRef = doc(db, 'users', user.id);
-          batch.set(userRef, sanitizeForFirestore(user));
+          batch.set(userRef, sanitizeForFirestore(user), { merge: true });
         });
+        setUsers(data.users);
       }
 
       await batch.commit();
       
       // Also sync to legacy server for compatibility if needed
-      await api.post('/admin/sync', {
-        tracks: data?.tracks || tracks,
-        objections: data?.objections || objections,
-        users: data?.users || users,
-        config: { ai_prompt: data?.aiPrompt || aiPrompt },
-        dailyChallenge: data?.dailyChallenge || dailyChallenge
-      });
+      const syncPayload: any = {};
+      if (data?.tracks) syncPayload.tracks = data.tracks;
+      if (data?.objections) syncPayload.objections = data.objections;
+      if (data?.users) syncPayload.users = data.users;
+      if (data?.aiPrompt) syncPayload.config = { ai_prompt: data.aiPrompt };
+      if (data?.dailyChallenge) syncPayload.dailyChallenge = data.dailyChallenge;
+
+      await api.post('/admin/sync', syncPayload);
 
       toast.success('Dados sincronizados com sucesso no Firebase!');
     } catch (err) {
