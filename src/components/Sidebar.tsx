@@ -178,6 +178,11 @@ const Sidebar: React.FC = () => {
           {!isCollapsed && <span className="font-medium text-xs">Sair</span>}
         </button>
       </div>
+
+      <IzaGuideModal
+        isOpen={isGuideOpen}
+        onClose={() => setIsGuideOpen(false)}
+      />
     </aside>
   );
 };

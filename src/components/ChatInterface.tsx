@@ -962,26 +962,37 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ fullScreen = false }) => 
 
           {/* Quick Guide & Strategic Onboarding Strip */}
           {currentMessages.length <= 1 && (
-            <div className="p-3 sm:p-4 rounded-2xl bg-gradient-to-r from-vertus-gold/15 via-vertus-card to-vertus-card light:from-amber-100/90 light:via-white light:to-white border border-vertus-gold/40 light:border-amber-300 flex flex-col xs:flex-row items-start xs:items-center justify-between gap-3 shadow-md">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-xl bg-vertus-gold/20 light:bg-amber-200/80 flex items-center justify-center text-vertus-gold light:text-amber-900 shrink-0 shadow-sm">
-                  <Sparkles className="w-4 h-4" />
+            <div className="w-full p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-vertus-gold/15 via-vertus-card to-vertus-card light:from-amber-100/90 light:via-white light:to-white border border-vertus-gold/40 light:border-amber-300 shadow-md">
+              <div className="flex items-start sm:items-center justify-between gap-3">
+                <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                  <div className="w-8 h-8 rounded-xl bg-vertus-gold/20 light:bg-amber-200/80 flex items-center justify-center text-vertus-gold light:text-amber-900 shrink-0 shadow-sm mt-0.5 sm:mt-0">
+                    <Sparkles className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs sm:text-sm font-bold text-vertus-white light:text-stone-900 leading-snug">
+                      Como conduzir a Iza com máxima assertividade?
+                    </p>
+                    <p className="text-[11px] text-vertus-white/70 light:text-stone-600 mt-1 leading-relaxed">
+                      Exemplos práticos de prompts, envio de prints, instalação no celular e suporte direto.
+                    </p>
+                  </div>
                 </div>
-                <div className="min-w-0">
-                  <p className="text-xs font-bold text-vertus-white light:text-stone-900 truncate">
-                    Como conduzir a Iza com máxima assertividade?
-                  </p>
-                  <p className="text-[11px] text-vertus-white/60 light:text-stone-600 truncate">
-                    Exemplos de prompts, envio de prints, instalação no celular e suporte direto.
-                  </p>
-                </div>
+                <button
+                  onClick={() => {
+                    triggerHaptic('selection');
+                    setIsGuideOpen(true);
+                  }}
+                  className="hidden sm:inline-flex px-4 py-2 rounded-xl bg-vertus-gold text-vertus-bg font-bold text-xs light:bg-amber-600 light:text-white shrink-0 hover:brightness-110 active:scale-95 transition-all cursor-pointer shadow-sm whitespace-nowrap"
+                >
+                  Abrir Guia
+                </button>
               </div>
               <button
                 onClick={() => {
                   triggerHaptic('selection');
                   setIsGuideOpen(true);
                 }}
-                className="w-full xs:w-auto px-3.5 py-1.5 rounded-xl bg-vertus-gold text-vertus-bg font-bold text-xs light:bg-amber-600 light:text-white shrink-0 hover:brightness-110 active:scale-95 transition-all cursor-pointer text-center whitespace-nowrap shadow-sm"
+                className="sm:hidden w-full mt-3 py-2.5 px-3 rounded-xl bg-vertus-gold text-vertus-bg font-bold text-xs light:bg-amber-600 light:text-white hover:brightness-110 active:scale-95 transition-all cursor-pointer text-center shadow-sm"
               >
                 Abrir Guia
               </button>
