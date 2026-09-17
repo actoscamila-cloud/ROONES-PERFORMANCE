@@ -92,7 +92,7 @@ const Admin: React.FC = () => {
 
   const handleResetPrompt = () => {
     setPromptText(DEFAULT_AI_PROMPT);
-    toast.info('Instruções restauradas para o padrão Vertus. Clique em Salvar para aplicar.');
+    toast.info('Instruções restauradas para o padrão Roones. Clique em Salvar para aplicar.');
   };
 
   // Save Objection
@@ -265,10 +265,10 @@ const Admin: React.FC = () => {
 
   const deleteUser = async (id: string) => {
     const user = users.find(u => u.id === id);
-    const totalAdmins = users.filter(u => u.role === 'VERTUS_ADMIN').length;
+    const totalAdmins = users.filter(u => u.role === 'ROONES_ADMIN' || u.role === 'VERTUS_ADMIN').length;
     
     // Protect only if trying to delete the single remaining admin
-    if (user?.role === 'VERTUS_ADMIN' && totalAdmins <= 1) {
+    if ((user?.role === 'ROONES_ADMIN' || user?.role === 'VERTUS_ADMIN') && totalAdmins <= 1) {
       toast.error('O sistema precisa manter pelo menos um Administrador Principal.');
       return;
     }
@@ -308,7 +308,7 @@ const Admin: React.FC = () => {
       <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl sm:text-3xl font-serif font-bold tracking-tight">Painel de Controle Vertus</h1>
+            <h1 className="text-2xl sm:text-3xl font-serif font-bold tracking-tight">Painel de Controle Roones</h1>
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-vertus-gold/15 text-vertus-gold border border-vertus-gold/30 uppercase tracking-wider">
               Admin
             </span>
@@ -410,7 +410,7 @@ const Admin: React.FC = () => {
                       </div>
                       <span className={clsx(
                         "text-[9px] font-bold px-2 py-0.5 rounded uppercase tracking-wider shrink-0",
-                        u.role === 'VERTUS_ADMIN' || u.role === 'SUPER_ADMIN'
+                        u.role === 'ROONES_ADMIN' || u.role === 'VERTUS_ADMIN' || u.role === 'SUPER_ADMIN'
                           ? "bg-vertus-gold/15 text-vertus-gold border border-vertus-gold/30"
                           : "bg-blue-500/10 text-blue-400 border border-blue-500/20"
                       )}>
@@ -421,7 +421,7 @@ const Admin: React.FC = () => {
                     <div className="flex items-center justify-between text-xs bg-vertus-bg/70 rounded-xl px-3 py-2 border border-vertus-gray/40">
                       <div className="truncate mr-2">
                         <span className="text-[9px] text-vertus-white/40 uppercase block">Clínica</span>
-                        <span className="text-vertus-white/80 font-medium text-xs">{u.clinicId || 'Vertus Padrão'}</span>
+                        <span className="text-vertus-white/80 font-medium text-xs">{u.clinicId || 'Roones Padrão'}</span>
                       </div>
                       <div className="text-right shrink-0">
                         <span className="text-[9px] text-vertus-white/40 uppercase block">Status</span>
@@ -456,8 +456,8 @@ const Admin: React.FC = () => {
                         <span>Editar</span>
                       </button>
                       {(() => {
-                        const isAdminUser = u.role === 'VERTUS_ADMIN' || (u.email && u.email.toLowerCase().includes('admin@vertus'));
-                        const isSoleAdmin = isAdminUser && users.filter(usr => usr.role === 'VERTUS_ADMIN' || (usr.email && usr.email.toLowerCase().includes('admin@vertus'))).length <= 1;
+                        const isAdminUser = u.role === 'ROONES_ADMIN' || u.role === 'VERTUS_ADMIN' || (u.email && (u.email.toLowerCase().includes('admin@roones') || u.email.toLowerCase().includes('admin@vertus')));
+                        const isSoleAdmin = isAdminUser && users.filter(usr => usr.role === 'ROONES_ADMIN' || usr.role === 'VERTUS_ADMIN' || (usr.email && (usr.email.toLowerCase().includes('admin@roones') || usr.email.toLowerCase().includes('admin@vertus')))).length <= 1;
                         if (isSoleAdmin) {
                           return (
                             <span 
@@ -504,8 +504,8 @@ const Admin: React.FC = () => {
                 <tbody className="divide-y divide-vertus-gray">
                   {filteredUsers.map((u) => {
                     const isExpired = u.expiresAt && isAfter(new Date(), new Date(u.expiresAt));
-                    const isAdminUser = u.role === 'VERTUS_ADMIN' || (u.email && u.email.toLowerCase().includes('admin@vertus'));
-                    const isSoleAdmin = isAdminUser && users.filter(usr => usr.role === 'VERTUS_ADMIN' || (usr.email && usr.email.toLowerCase().includes('admin@vertus'))).length <= 1;
+                    const isAdminUser = u.role === 'ROONES_ADMIN' || u.role === 'VERTUS_ADMIN' || (u.email && (u.email.toLowerCase().includes('admin@roones') || u.email.toLowerCase().includes('admin@vertus')));
+                    const isSoleAdmin = isAdminUser && users.filter(usr => usr.role === 'ROONES_ADMIN' || usr.role === 'VERTUS_ADMIN' || (usr.email && (usr.email.toLowerCase().includes('admin@roones') || usr.email.toLowerCase().includes('admin@vertus')))).length <= 1;
 
                     return (
                       <tr key={u.id} className="hover:bg-vertus-white/5 transition-colors">
@@ -530,7 +530,7 @@ const Admin: React.FC = () => {
                         <td className="px-4 sm:px-6 py-3.5">
                           <span className={clsx(
                             "text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider inline-flex items-center gap-1",
-                            u.role === 'VERTUS_ADMIN' || u.role === 'SUPER_ADMIN'
+                            u.role === 'ROONES_ADMIN' || u.role === 'VERTUS_ADMIN' || u.role === 'SUPER_ADMIN'
                               ? "bg-vertus-gold/15 text-vertus-gold border border-vertus-gold/30"
                               : "bg-blue-500/10 text-blue-400 border border-blue-500/20"
                           )}>
@@ -752,7 +752,7 @@ const Admin: React.FC = () => {
                   className="flex-1 sm:flex-initial justify-center px-3 py-2 rounded-xl text-xs font-semibold bg-vertus-gray hover:bg-vertus-white/10 text-vertus-white/70 flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
-                  Padrão Vertus
+                  Padrão Roones
                 </button>
                 <button
                   type="button"
@@ -870,7 +870,8 @@ const Admin: React.FC = () => {
                       className="w-full bg-vertus-bg border border-vertus-gray focus:border-vertus-gold/50 rounded-xl px-3.5 py-2.5 text-vertus-white outline-none"
                     >
                       <option value="CONSULTOR">Consultor (Padrão)</option>
-                      <option value="VERTUS_ADMIN">Administrador Vertus</option>
+                      <option value="ROONES_ADMIN">Administrador Roones</option>
+                      <option value="VERTUS_ADMIN">Administrador Roones (Legado)</option>
                     </select>
                   </div>
 

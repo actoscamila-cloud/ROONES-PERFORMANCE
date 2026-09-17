@@ -218,7 +218,7 @@ const AdminInsights: React.FC = () => {
               </div>
               <div>
                 <h3 className="font-serif font-bold text-sm sm:text-base text-vertus-white">
-                  Diagnóstico Tático Vertus
+                  Diagnóstico Tático Roones
                 </h3>
                 <span className="text-[10px] text-vertus-gold uppercase font-bold tracking-wider">
                   Recomendação de Gestão
@@ -256,7 +256,7 @@ const AdminInsights: React.FC = () => {
           </div>
 
           <div className="pt-3 border-t border-vertus-gray/60 text-[10px] text-vertus-white/40 flex items-center justify-between">
-            <span>Metodologia Consultiva Vertus</span>
+            <span>Metodologia Consultiva Roones</span>
             <span className="font-mono text-vertus-gold/80">Atualizado ao vivo</span>
           </div>
         </div>

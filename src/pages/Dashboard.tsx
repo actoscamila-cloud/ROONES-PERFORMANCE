@@ -288,7 +288,7 @@ const Dashboard: React.FC = () => {
                   <div className="w-full aspect-video bg-vertus-gray rounded-xl mb-3 overflow-hidden relative">
                     <MediaImage 
                       mediaId={module.thumbnail || module.trackThumbnail} 
-                      fallback={`https://picsum.photos/seed/vertus${module.id}/800/450`}
+                      fallback={`https://picsum.photos/seed/roones${module.id}/800/450`}
                       alt={module.title} 
                       className="w-full h-full object-cover opacity-60 grayscale group-hover:grayscale-0 group-hover:scale-110 transition-all duration-500" 
                     />

@@ -26,7 +26,7 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 const getPrestige = (points: number) => {
-  if (points >= 10000) return 'Black Vertus';
+  if (points >= 10000) return 'Black Roones';
   if (points >= 5000) return 'Platina';
   if (points >= 2500) return 'Ouro';
   if (points >= 1000) return 'Prata';
@@ -43,13 +43,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const savedUser = localStorage.getItem('vertus_current_user');
-    const token = localStorage.getItem('vertus_token');
+    const savedUser = localStorage.getItem('roones_current_user') || localStorage.getItem('vertus_current_user');
+    const token = localStorage.getItem('roones_token') || localStorage.getItem('vertus_token');
     if (savedUser && token) {
       try {
         const parsedUser = JSON.parse(savedUser) as User;
         // Check for expiration
         if (parsedUser.expiresAt && isAfter(new Date(), new Date(parsedUser.expiresAt))) {
+          localStorage.removeItem('roones_current_user');
+          localStorage.removeItem('roones_token');
           localStorage.removeItem('vertus_current_user');
           localStorage.removeItem('vertus_token');
           setUser(null);
@@ -72,9 +74,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           const userData = snapshot.data() as User;
           
           // If non-admin user access has expired, automatically end session
-          if (userData.role !== 'VERTUS_ADMIN' && userData.expiresAt && isAfter(new Date(), new Date(userData.expiresAt))) {
+          const isAdmin = userData.role === 'ROONES_ADMIN' || userData.role === 'VERTUS_ADMIN' || (userData.email && (userData.email.toLowerCase().includes('admin@roones') || userData.email.toLowerCase().includes('admin@vertus')));
+          if (!isAdmin && userData.expiresAt && isAfter(new Date(), new Date(userData.expiresAt))) {
             toast.error('Seu período de acesso expirou. Entre em contato com o administrador.');
             setUser(null);
+            localStorage.removeItem('roones_current_user');
+            localStorage.removeItem('roones_token');
             localStorage.removeItem('vertus_current_user');
             localStorage.removeItem('vertus_token');
             return;
@@ -87,12 +92,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             if (JSON.stringify(prev) === JSON.stringify(userData)) return prev;
             return userData;
           });
+          localStorage.setItem('roones_current_user', JSON.stringify(userData));
           localStorage.setItem('vertus_current_user', JSON.stringify(userData));
         } else {
           // Document was removed from Firestore (access revoked/deleted by admin)
-          if (user.role !== 'VERTUS_ADMIN' && user.email !== 'admin@vertus.com.br') {
+          const isAdmin = user.role === 'ROONES_ADMIN' || user.role === 'VERTUS_ADMIN' || (user.email && (user.email.toLowerCase().includes('admin@roones') || user.email.toLowerCase().includes('admin@vertus')));
+          if (!isAdmin) {
             toast.error('Seu acesso ao sistema foi revogado pelo administrador.');
             setUser(null);
+            localStorage.removeItem('roones_current_user');
+            localStorage.removeItem('roones_token');
             localStorage.removeItem('vertus_current_user');
             localStorage.removeItem('vertus_token');
           }
@@ -111,6 +120,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const response = await api.post('/auth/register', { email, password, name });
       const { user: newUser, token } = response.data;
       
+      localStorage.setItem('roones_token', token);
+      localStorage.setItem('roones_current_user', JSON.stringify(newUser));
       localStorage.setItem('vertus_token', token);
       localStorage.setItem('vertus_current_user', JSON.stringify(newUser));
       
@@ -138,6 +149,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return;
       }
 
+      localStorage.setItem('roones_token', token);
+      localStorage.setItem('roones_current_user', JSON.stringify(foundUser));
       localStorage.setItem('vertus_token', token);
       localStorage.setItem('vertus_current_user', JSON.stringify(foundUser));
 
@@ -171,6 +184,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const logout = async () => {
     setUser(null);
+    localStorage.removeItem('roones_current_user');
+    localStorage.removeItem('roones_token');
     localStorage.removeItem('vertus_current_user');
     localStorage.removeItem('vertus_token');
     toast.info('Sessão encerrada');
@@ -186,6 +201,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     
     // Optimistically update local state
     setUser(updatedUser);
+    localStorage.setItem('roones_current_user', JSON.stringify(updatedUser));
     localStorage.setItem('vertus_current_user', JSON.stringify(updatedUser));
 
     try {
@@ -289,12 +305,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (newCompletedIds.length >= 10 && !newBadges.find(b => b.id === 'master')) {
       newBadges.push({
         id: 'master',
-        name: 'Mestre Vertus',
+        name: 'Mestre Roones',
         description: 'Concluiu 10 módulos. Você é uma autoridade!',
         icon: 'Star',
         unlockedAt: new Date().toISOString()
       });
-      toast.success('Nova Conquista: Mestre Vertus!');
+      toast.success('Nova Conquista: Mestre Roones!');
     }
 
     // Certificate Logic (Points-based milestones)
@@ -304,7 +320,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       { pts: 10000, title: 'Consultor Nível Ouro' },
       { pts: 20000, title: 'Consultor Nível Platina' },
       { pts: 30000, title: 'Consultor Nível Black' },
-      { pts: 40000, title: 'Consultor Master Vertus' },
+      { pts: 40000, title: 'Consultor Master Roones' },
       { pts: 50000, title: 'Consultor de Alta Performance' },
     ];
 
@@ -316,7 +332,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           pointsThreshold: milestone.pts,
           title: milestone.title,
           issuedAt: new Date().toISOString(),
-          code: `VRT-${Math.random().toString(36).substr(2, 6).toUpperCase()}`
+          code: `ROON-${Math.random().toString(36).substr(2, 6).toUpperCase()}`
         };
         newCertificates.push(newCert);
         addActivity({

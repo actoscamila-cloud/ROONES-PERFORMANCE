@@ -683,7 +683,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ fullScreen = false }) => 
               </span>
             </div>
             <p className="text-[10px] sm:text-[11px] text-vertus-white/50 light:text-stone-600 font-sans">
-              Método Vertus • 24/7 Ativo
+              Método Roones • 24/7 Ativo
             </p>
           </div>
         </div>

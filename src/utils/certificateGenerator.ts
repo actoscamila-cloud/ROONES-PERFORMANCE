@@ -28,7 +28,7 @@ export const generateCertificatePDF = (user: User, certificate: Certificate) => 
   doc.setTextColor(212, 175, 55);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(40);
-  doc.text('VERTUS', pageWidth / 2, 40, { align: 'center' });
+  doc.text('ROONES', pageWidth / 2, 40, { align: 'center' });
   
   doc.setFontSize(12);
   doc.setFont('helvetica', 'normal');
@@ -75,14 +75,14 @@ export const generateCertificatePDF = (user: User, certificate: Certificate) => 
   doc.setDrawColor(150, 150, 150);
   doc.line(pageWidth - 90, 175, pageWidth - 30, 175);
   doc.setTextColor(255, 255, 255);
-  doc.text('Diretoria Vertus', pageWidth - 60, 182, { align: 'center' });
+  doc.text('Diretoria Roones', pageWidth - 60, 182, { align: 'center' });
 
   // Footer
   doc.setFontSize(10);
   doc.setTextColor(100, 100, 100);
-  doc.text('Este certificado é um documento oficial emitido pela plataforma Vertus.', pageWidth / 2, pageHeight - 15, { align: 'center' });
+  doc.text('Este certificado é um documento oficial emitido pela plataforma Roones.', pageWidth / 2, pageHeight - 15, { align: 'center' });
 
   // Save the PDF
   const fileName = (certificate.title || certificate.trackTitle || 'Certificado').replace(/\s+/g, '_');
-  doc.save(`Certificado_Vertus_${fileName}.pdf`);
+  doc.save(`Certificado_Roones_${fileName}.pdf`);
 };

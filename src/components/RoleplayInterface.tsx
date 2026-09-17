@@ -258,7 +258,7 @@ const RoleplayInterface: React.FC = () => {
 
   const handleRequestEvaluation = () => {
     if (isTyping || messages.length <= 1) return;
-    const prompt = 'Iza, por favor saia do personagem de paciente e faça uma AVALIAÇÃO TÉCNICA DETALHADA da minha condução comercial até aqui segundo o método Vertus:\n\n1. O que executei com excelência (Pontos Fortes);\n2. Quais foram os meus pontos cegos ou falhas de condução;\n3. Como eu deveria ter respondido para elevar a chance de fechamento;\n4. Nota de 0 a 10 para o atendimento.';
+    const prompt = 'Iza, por favor saia do personagem de paciente e faça uma AVALIAÇÃO TÉCNICA DETALHADA da minha condução comercial até aqui segundo o método Roones:\n\n1. O que executei com excelência (Pontos Fortes);\n2. Quais foram os meus pontos cegos ou falhas de condução;\n3. Como eu deveria ter respondido para elevar a chance de fechamento;\n4. Nota de 0 a 10 para o atendimento.';
     handleSend(prompt);
   };
 

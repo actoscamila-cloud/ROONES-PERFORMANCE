@@ -1,5 +1,5 @@
 /**
- * Utilitário Avançado de Síntese de Voz para a Iza (Mentora da Universidade Vertus)
+ * Utilitário Avançado de Síntese de Voz para a Iza (Mentora da Universidade Roones)
  * Focado em máxima humanização, tom caloroso, empático e entusiasmado em Português (pt-BR).
  */
 
@@ -13,8 +13,10 @@ export interface VoiceConfig {
   preferCloudTts: boolean;
 }
 
-const STORAGE_KEY_CONFIG = 'vertus_iza_voice_config_v2';
-const STORAGE_SPEED_KEY = 'vertus_voice_speed';
+const STORAGE_KEY_CONFIG = 'roones_iza_voice_config_v2';
+const STORAGE_KEY_CONFIG_LEGACY = 'vertus_iza_voice_config_v2';
+const STORAGE_SPEED_KEY = 'roones_voice_speed';
+const STORAGE_SPEED_KEY_LEGACY = 'vertus_voice_speed';
 
 // Configurações padrão humanizadas:
 // Pitch em 1.00 preserva o timbre orgânico da voz sem o efeito metálico/robótico
@@ -85,7 +87,7 @@ export function isSpeechSynthesisSupported(): boolean {
 export function getVoiceConfig(): VoiceConfig {
   if (typeof window === 'undefined') return { ...DEFAULT_VOICE_CONFIG };
   try {
-    const saved = localStorage.getItem(STORAGE_KEY_CONFIG);
+    const saved = localStorage.getItem(STORAGE_KEY_CONFIG) || localStorage.getItem(STORAGE_KEY_CONFIG_LEGACY);
     if (saved) {
       const parsed = JSON.parse(saved);
       return {
@@ -96,8 +98,8 @@ export function getVoiceConfig(): VoiceConfig {
         preferCloudTts: parsed.preferCloudTts !== undefined ? Boolean(parsed.preferCloudTts) : DEFAULT_VOICE_CONFIG.preferCloudTts
       };
     }
-    // Fallback para chave antiga caso exista
-    const oldSpeed = localStorage.getItem(STORAGE_SPEED_KEY);
+    // Fallback para chave antiga de velocidade caso exista
+    const oldSpeed = localStorage.getItem(STORAGE_SPEED_KEY) || localStorage.getItem(STORAGE_SPEED_KEY_LEGACY);
     if (oldSpeed) {
       const parsedSpeed = parseFloat(oldSpeed);
       if (!isNaN(parsedSpeed) && parsedSpeed >= 0.8 && parsedSpeed <= 1.5) {
@@ -116,7 +118,9 @@ export function saveVoiceConfig(config: Partial<VoiceConfig>) {
     const current = getVoiceConfig();
     const updated = { ...current, ...config };
     localStorage.setItem(STORAGE_KEY_CONFIG, JSON.stringify(updated));
+    localStorage.setItem(STORAGE_KEY_CONFIG_LEGACY, JSON.stringify(updated));
     localStorage.setItem(STORAGE_SPEED_KEY, updated.speed.toFixed(2));
+    localStorage.setItem(STORAGE_SPEED_KEY_LEGACY, updated.speed.toFixed(2));
   } catch (e) {
     console.warn('Erro ao salvar configuração de voz:', e);
   }
@@ -373,7 +377,7 @@ async function tryCloudTts(
   onEnd?: () => void,
   onError?: () => void
 ): Promise<boolean> {
-  const token = typeof window !== 'undefined' ? localStorage.getItem('vertus_auth_token') : null;
+  const token = typeof window !== 'undefined' ? (localStorage.getItem('roones_auth_token') || localStorage.getItem('vertus_auth_token')) : null;
   if (!token) return false;
 
   const tone = getVoiceConfig().preset;
@@ -566,7 +570,7 @@ export function testIzaVoice(preset?: VoiceTonePreset) {
   const currentConfig = getVoiceConfig();
   const testPreset = preset || currentConfig.preset;
 
-  let testPhrase = 'Olá! Eu sou a Iza, mentora e consultora educacional da Universidade Vertus. Como posso te apoiar no seu próximo atendimento hoje?';
+  let testPhrase = 'Olá! Eu sou a Iza, mentora e consultora educacional da Universidade Roones. Como posso te apoiar no seu próximo atendimento hoje?';
   
   if (testPreset === 'entusiasmado') {
     testPhrase = 'Olá, que alegria ter você aqui! Vamos praticar juntos e transformar cada objeção em uma oportunidade incrível de acolhimento e venda!';

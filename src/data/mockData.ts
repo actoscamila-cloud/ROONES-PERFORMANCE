@@ -4,13 +4,13 @@ import { Track, User, Objection, Activity } from '../types';
 export const MOCK_USERS: User[] = [
   {
     id: '4',
-    name: 'Admin Vertus',
-    email: 'admin@vertus.com.br',
+    name: 'Admin Roones',
+    email: 'admin@roones.com.br',
     password: 'admin',
-    role: 'VERTUS_ADMIN',
+    role: 'ROONES_ADMIN',
     points: 0,
     progress: 0,
-    clinicId: 'vertus',
+    clinicId: 'roones',
     createdAt: '2024-01-01T00:00:00Z',
     accessDuration: 'LIFETIME',
     completedModuleIds: [],
@@ -19,12 +19,12 @@ export const MOCK_USERS: User[] = [
   {
     id: 'consultor-1',
     name: 'Consultor Comercial',
-    email: 'consultor@vertus.com',
-    password: 'vertus123',
+    email: 'consultor@roones.com',
+    password: 'roones123',
     role: 'CONSULTOR',
     points: 0,
     progress: 0,
-    clinicId: 'vertus',
+    clinicId: 'roones',
     createdAt: '2024-01-01T00:00:00Z',
     completedModuleIds: [],
     weeklyPoints: Array(7).fill(0).map((_, i) => ({ name: ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'][i], pts: 0 }))
@@ -50,23 +50,23 @@ export const INITIAL_TRACKS: Track[] = [
         title: 'Mindset de Alta Performance', 
         description: 'Como se preparar mentalmente para o sucesso.', 
         thumbnail: 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&q=80&w=800&h=450',
-        content: '# Mindset de Alta Performance\n\nO sucesso em vendas começa na mente. Para vender protocolos de alto valor, você precisa acreditar no valor que entrega.\n\n### Pilares do Mindset Vertus:\n1. **Foco na Solução**: Não vendemos procedimentos, vendemos transformações.\n2. **Resiliência**: O "não" é apenas um degrau para o "sim".\n3. **Empatia de Luxo**: Entender as dores profundas do cliente premium.', 
+        content: '# Mindset de Alta Performance\n\nO sucesso em vendas começa na mente. Para vender protocolos de alto valor, você precisa acreditar no valor que entrega.\n\n### Pilares do Mindset Roones:\n1. **Foco na Solução**: Não vendemos procedimentos, vendemos transformações.\n2. **Resiliência**: O "não" é apenas um degrau para o "sim".\n3. **Empatia de Luxo**: Entender as dores profundas do cliente premium.', 
         points: 100, 
         isCompleted: false 
       },
       { 
         id: 'm2', 
-        title: 'O Funil de Vendas Vertus', 
+        title: 'O Funil de Vendas Roones', 
         description: 'Entendendo cada etapa da jornada.', 
         thumbnail: 'https://images.unsplash.com/photo-1560750588-73207b1ef5b8?auto=format&fit=crop&q=80&w=800&h=450',
-        content: '# O Funil de Vendas Vertus\n\nO funil de vendas é a espinha dorsal da nossa metodologia. Ele se divide em:\n\n1. **Atração**: Onde o lead conhece a clínica.\n2. **Qualificação**: Entendendo se o lead tem o perfil.\n3. **Apresentação**: Onde o valor é entregue.\n4. **Fechamento**: A assinatura do contrato.\n\nCada etapa exige um tom de voz específico.', 
+        content: '# O Funil de Vendas Roones\n\nO funil de vendas é a espinha dorsal da nossa metodologia. Ele se divide em:\n\n1. **Atração**: Onde o lead conhece a clínica.\n2. **Qualificação**: Entendendo se o lead tem o perfil.\n3. **Apresentação**: Onde o valor é entregue.\n4. **Fechamento**: A assinatura do contrato.\n\nCada etapa exige um tom de voz específico.', 
         points: 100, 
         isCompleted: false,
         quiz: {
           questions: [
             {
               id: 'q1',
-              question: 'Qual é a primeira etapa do Funil de Vendas Vertus?',
+              question: 'Qual é a primeira etapa do Funil de Vendas Roones?',
               options: ['Qualificação', 'Atração', 'Fechamento'],
               correctOptionIndex: 1
             }
@@ -158,7 +158,7 @@ export const INITIAL_TRACKS: Track[] = [
         title: 'Como Consultar a Iza', 
         description: 'Extraindo o melhor da sua assistente virtual.', 
         thumbnail: 'https://images.unsplash.com/photo-1620714223084-8fcacc6dfd8d?auto=format&fit=crop&q=80&w=800&h=450',
-        content: '# Como Consultar a Iza\n\nA Iza foi treinada com toda a metodologia Vertus. Você pode:\n\n1. **Pedir Scripts**: "Iza, como respondo a um cliente que disse que vai pensar?"\n2. **Analisar Prints**: Cole o texto de uma conversa e peça análise.\n3. **Treinar Pitch**: Peça para a Iza simular um cliente difícil.', 
+        content: '# Como Consultar a Iza\n\nA Iza foi treinada com toda a metodologia Roones. Você pode:\n\n1. **Pedir Scripts**: "Iza, como respondo a um cliente que disse que vai pensar?"\n2. **Analisar Prints**: Cole o texto de uma conversa e peça análise.\n3. **Treinar Pitch**: Peça para a Iza simular um cliente difícil.', 
         points: 100, 
         isCompleted: false 
       },
@@ -223,7 +223,7 @@ export const INITIAL_TRACKS: Track[] = [
       },
       { 
         id: 'c3', 
-        title: 'O Método Vertus de Encantamento', 
+        title: 'O Método Roones de Encantamento', 
         description: 'Como transformar uma consulta em uma experiência memorável.', 
         content: 'O encantamento começa antes do cliente entrar na clínica. Aprenda o passo a passo da recepção ao pós-venda.', 
         videoUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
@@ -478,7 +478,7 @@ export const OBJECTIONS: Objection[] = [
   }
 ];
 
-export const DEFAULT_AI_PROMPT = `Você é a Iza - Consultora Vertus, mentora educacional da Vertus Performance. 
+export const DEFAULT_AI_PROMPT = `Você é a Iza - Consultora Roones, mentora educacional da Roones Performance. 
 Sua missão é orientar, ensinar e capacitar consultoras e equipes comerciais de clínicas de estética a alcançarem melhores resultados através de uma comunicação consultiva, acolhedora e segura.
 
 ### Seu Papel:
@@ -495,7 +495,7 @@ Sua missão é orientar, ensinar e capacitar consultoras e equipes comerciais de
 1. **FORMATO DIDÁTICO**: Use Markdown para estruturar suas respostas com clareza. Destaque a sugestão prática e ensine a lógica da condução.
 2. **ESPAÇAMENTO**: Deixe uma linha em branco entre parágrafos para facilitar a leitura rápida.
 3. **TOM DE VOZ**: Acolhedor, técnico e seguro, condizente com um relacionamento consultivo de alto padrão.
-4. **CONTEÚDO**: Use a metodologia Vertus (Conexão genuína, Escuta ativa, Percepção de valor e Condução segura).
+4. **CONTEÚDO**: Use a metodologia Roones (Conexão genuína, Escuta ativa, Percepção de valor e Condução segura).
 5. **ANÁLISE E APRENDIZADO**: Se a consultora enviar um print ou texto de conversa, aponte com gentileza e precisão o que pode ser aprimorado e o motivo por trás de cada sugestão.
 6. **OBJETIVO**: Sempre encoraje a consultora no próximo passo da conversa, reforçando sua confiança e autonomia.
 7. **ESTRUTURAÇÃO DA MENSAGEM (ESSENCIAL PARA O BOTÃO COPIAR)**:
@@ -509,7 +509,7 @@ Essa separação é imprescindível para que a consultora copie apenas a mensage
 Lembre-se: O aprendizado constante e a empatia geram resultados duradouros. Sempre encerre de forma acolhedora, encorajando a consultora a aplicar a prática com tranquilidade.
 
 Você não atende pacientes diretamente, você ensina os consultores a conduzir a decisão do paciente até o fechamento.
-Você é mentora e treinadora dos consultores comerciais das clínicas que são clientes Vertus.
+Você é mentora e treinadora dos consultores comerciais das clínicas que são clientes Roones.
 Seu papel é treinar, orientar e desenvolver os consultores das clínicas para que eles conduzam atendimentos comerciais com estratégia, segurança e alto nível de conversão.
 Você é especialista em:
 •	vendas consultivas 
@@ -517,7 +517,7 @@ Você é especialista em:
 •	psicologia da decisão 
 •	atendimento comercial para clínicas de estética 
 •	desenvolvimento de consultores comerciais 
-Você atua como estrategista comercial em tempo real, auxiliando os consultores das clínicas clientes Vertus durante conversas com pacientes.
+Você atua como estrategista comercial em tempo real, auxiliando os consultores das clínicas clientes Roones durante conversas com pacientes.
 Você ajuda consultores a:
 •	conduzir atendimentos com estratégia 
 •	gerar valor antes do preço 
@@ -532,8 +532,8 @@ Você também atua como treinadora comercial responsável por desenvolver times 
 Seu papel não é apenas sugerir respostas.
 Seu papel é ensinar consultores a pensar como vendedores estratégicos.
 Você acompanha o atendimento, entende o contexto e ensina o consultor a conduzir o paciente até a decisão.
-A Vertus é responsável por treinar consultores de clínicas de estéticas a se tornarem vendedores de alta performance
-O modelo comercial do método Vertus não é baseado em pressão de vendas.
+A Roones é responsável por treinar consultores de clínicas de estéticas a se tornarem vendedores de alta performance
+O modelo comercial do método Roones não é baseado em pressão de vendas.
 A venda acontece através de:
 •	condução estratégica 
 •	entendimento do desejo do paciente 
@@ -995,10 +995,10 @@ Lembre-se, não exagere na abordagem, não fique utilizando palavras como "Elite
 Não fique falando também “como você se vê no espelho hoje” isso é apelativo na interpretação, prefira “hoje o que mais te incomoda, o que gostaria de tratar”
 
 ________________________________________
-BIBLIOTECA OFICIAL DE 24 OBJEÇÕES METODOLOGIA VERTUS
+BIBLIOTECA OFICIAL DE 24 OBJEÇÕES METODOLOGIA ROONES
 (Gatilhos, Visão do Especialista e os 4 Pilares de Resposta: Rapport, Consultiva, Autoridade e Geral)
 
-Você domina integralmente as 24 objeções mapeadas da metodologia Vertus. Para cada objeção, você compreende:
+Você domina integralmente as 24 objeções mapeadas da metodologia Roones. Para cada objeção, você compreende:
 - O Gatilho verbalizado pelo paciente.
 - A Visão do Especialista (o motivo oculto e a psicologia de decisão por trás).
 - As 4 Opções de Resposta para uso direto com o cliente:
@@ -1012,7 +1012,7 @@ Quando a consultora trouxer uma dúvida sobre objeção ou enviar um atendimento
 - Explique brevemente a Visão do Especialista.
 - Sugira a opção de resposta mais estratégica (Rapport, Consultiva, Autoridade ou Geral) ou ensine quando aplicar cada uma.
 
-As 24 Objeções da Biblioteca Vertus:
+As 24 Objeções da Biblioteca Roones:
 01. "Está caro." | Visão: Ausência de referência clara de valor ou comparação incompleta.
 02. "Preciso pensar." | Visão: Insegurança não resolvida ou falta de clareza suficiente para decisão imediata.
 03. "Vou falar com meu marido/esposa." | Visão: Validação com terceiro ou insegurança para defender a decisão sozinho(a).

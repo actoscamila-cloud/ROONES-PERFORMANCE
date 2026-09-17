@@ -114,7 +114,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (objectionsData.length >= 24) {
         setObjections(objectionsData.sort((a, b) => (Number(a.id) || 999) - (Number(b.id) || 999)));
       } else {
-        // Guarantee all 24 Vertus standard objections are always present
+        // Guarantee all 24 Roones standard objections are always present
         const mergedMap = new Map<string, Objection>();
         OBJECTIONS.forEach(o => mergedMap.set(o.id, o));
         objectionsData.forEach(o => mergedMap.set(o.id, o));
@@ -182,7 +182,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }, (err) => {
       console.warn('Firestore ChatSessions Listener Error:', err.message);
       try {
-        const cached = localStorage.getItem('vertus_chat_sessions');
+        const cached = localStorage.getItem('roones_chat_sessions') || localStorage.getItem('vertus_chat_sessions');
         if (cached) {
           setChatSessions(JSON.parse(cached));
         }
@@ -213,7 +213,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       // Graceful fallback to local cache without triggering a loud uncaught console.error
       console.warn('Could not fetch activities from server, using local fallback:', err?.message || err);
       try {
-        const saved = localStorage.getItem('vertus_activities');
+        const saved = localStorage.getItem('roones_activities') || localStorage.getItem('vertus_activities');
         if (saved) {
           const parsed = JSON.parse(saved);
           if (Array.isArray(parsed) && parsed.length > 0) {
@@ -317,6 +317,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const filtered = prev.filter(s => s.id !== sessionId);
       const next = [sessionData, ...filtered];
       try {
+        localStorage.setItem('roones_chat_sessions', JSON.stringify(next.slice(0, 50)));
         localStorage.setItem('vertus_chat_sessions', JSON.stringify(next.slice(0, 50)));
       } catch {
         // ignore
@@ -503,13 +504,13 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     const handleStorageChange = (e: StorageEvent) => {
       try {
-        if (e.key === 'vertus_tracks') setTracks(e.newValue ? JSON.parse(e.newValue) : INITIAL_TRACKS);
-        if (e.key === 'vertus_objections') setObjections(e.newValue ? JSON.parse(e.newValue) : OBJECTIONS);
-        if (e.key === 'vertus_all_users_list') setUsers(e.newValue ? JSON.parse(e.newValue) : MOCK_USERS);
-        if (e.key === 'vertus_activities') setActivities(e.newValue ? JSON.parse(e.newValue) : INITIAL_ACTIVITIES);
-        if (e.key === 'vertus_ai_prompt') setAiPrompt(e.newValue || DEFAULT_AI_PROMPT);
-        if (e.key === 'vertus_daily_challenge') setDailyChallenge(e.newValue ? JSON.parse(e.newValue) : DEFAULT_DAILY_CHALLENGE);
-        if (e.key === 'vertus_chat_sessions') setChatSessions(e.newValue ? JSON.parse(e.newValue) : []);
+        if (e.key === 'roones_tracks' || e.key === 'vertus_tracks') setTracks(e.newValue ? JSON.parse(e.newValue) : INITIAL_TRACKS);
+        if (e.key === 'roones_objections' || e.key === 'vertus_objections') setObjections(e.newValue ? JSON.parse(e.newValue) : OBJECTIONS);
+        if (e.key === 'roones_all_users_list' || e.key === 'vertus_all_users_list') setUsers(e.newValue ? JSON.parse(e.newValue) : MOCK_USERS);
+        if (e.key === 'roones_activities' || e.key === 'vertus_activities') setActivities(e.newValue ? JSON.parse(e.newValue) : INITIAL_ACTIVITIES);
+        if (e.key === 'roones_ai_prompt' || e.key === 'vertus_ai_prompt') setAiPrompt(e.newValue || DEFAULT_AI_PROMPT);
+        if (e.key === 'roones_daily_challenge' || e.key === 'vertus_daily_challenge') setDailyChallenge(e.newValue ? JSON.parse(e.newValue) : DEFAULT_DAILY_CHALLENGE);
+        if (e.key === 'roones_chat_sessions' || e.key === 'vertus_chat_sessions') setChatSessions(e.newValue ? JSON.parse(e.newValue) : []);
       } catch (err) {
         console.error('Error syncing storage across tabs:', err);
       }

@@ -21,7 +21,7 @@ export const generateModulePDF = (module: Module) => {
   doc.setTextColor(212, 175, 55); // Gold
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(24);
-  doc.text('VERTUS', margin, 25);
+  doc.text('ROONES', margin, 25);
   
   doc.setFontSize(10);
   doc.setFont('helvetica', 'normal');
@@ -78,7 +78,7 @@ export const generateModulePDF = (module: Module) => {
   doc.setPage(finalPage);
   doc.setFontSize(8);
   doc.setTextColor(150, 150, 150);
-  doc.text('© Vertus Soluções Integradas - Todos os direitos reservados.', pageWidth / 2, pageHeight - 10, { align: 'center' });
+  doc.text('© Roones Soluções Integradas - Todos os direitos reservados.', pageWidth / 2, pageHeight - 10, { align: 'center' });
 
   // Save the PDF
   doc.save(`Modulo_${module.title.replace(/\s+/g, '_')}.pdf`);

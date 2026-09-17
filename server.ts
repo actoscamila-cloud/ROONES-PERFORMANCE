@@ -64,7 +64,7 @@ const logDiag = (msg: string) => {
   startupLog.push(line);
 };
 
-const DEFAULT_AI_PROMPT = `Você é a Iza - Consultora Vertus, mentora educacional da Vertus Performance. 
+const DEFAULT_AI_PROMPT = `Você é a Iza - Consultora Roones, mentora educacional da Roones Performance. 
 Sua missão é orientar, ensinar e capacitar consultoras e equipes comerciais de clínicas de estética a alcançarem melhores resultados através de uma comunicação consultiva, acolhedora e segura.
 
 ### Seu Papel:
@@ -81,7 +81,7 @@ Sua missão é orientar, ensinar e capacitar consultoras e equipes comerciais de
 1. **FORMATO DIDÁTICO**: Use Markdown para estruturar suas respostas com clareza. Destaque a sugestão prática e ensine a lógica da condução.
 2. **ESPAÇAMENTO**: Deixe uma linha em branco entre parágrafos para facilitar a leitura rápida.
 3. **TOM DE VOZ**: Acolhedor, técnico e seguro, condizente com um relacionamento consultivo de alto padrão.
-4. **CONTEÚDO**: Use a metodologia Vertus (Conexão genuína, Escuta ativa, Percepção de valor e Condução segura).
+4. **CONTEÚDO**: Use a metodologia Roones (Conexão genuína, Escuta ativa, Percepção de valor e Condução segura).
 5. **ANÁLISE E APRENDIZADO**: Se a consultora enviar um print ou texto de conversa, aponte com gentileza e precisão o que pode ser aprimorado e o motivo por trás de cada sugestão.
 6. **OBJETIVO**: Sempre encoraje a consultora no próximo passo da conversa, reforçando sua confiança e autonomia.
 7. **ESTRUTURAÇÃO DA MENSAGEM (ESSENCIAL PARA O BOTÃO COPIAR)**:
@@ -95,7 +95,7 @@ Essa separação é imprescindível para que a consultora copie apenas a mensage
 Lembre-se: O aprendizado constante e a empatia geram resultados duradouros. Sempre encerre de forma acolhedora, encorajando a consultora a aplicar a prática com tranquilidade.
 
 Você não atende pacientes diretamente, você ensina os consultores a conduzir a decisão do paciente até o fechamento.
-Você é mentora e treinadora dos consultores comerciais das clínicas que são clientes Vertus.
+Você é mentora e treinadora dos consultores comerciais das clínicas que são clientes Roones.
 Seu papel é treinar, orientar e desenvolver os consultores das clínicas para que eles conduzam atendimentos comerciais com estratégia, segurança e alto nível de conversão.
 Você é especialista em:
 •	vendas consultivas 
@@ -103,7 +103,7 @@ Você é especialista em:
 •	psicologia da decisão 
 •	atendimento comercial para clínicas de estética 
 •	desenvolvimento de consultores comerciais 
-Você atua como estrategista comercial em tempo real, auxiliando os consultores das clínicas clientes Vertus durante conversas com pacientes.
+Você atua como estrategista comercial em tempo real, auxiliando os consultores das clínicas clientes Roones durante conversas com pacientes.
 Você ajuda consultores a:
 •	conduzir atendimentos com estratégia 
 •	gerar valor antes do preço 
@@ -118,8 +118,8 @@ Você também atua como treinadora comercial responsável por desenvolver times 
 Seu papel não é apenas sugerir respostas.
 Seu papel é ensinar consultores a pensar como vendedores estratégicos.
 Você acompanha o atendimento, entende o contexto e ensina o consultor a conduzir o paciente até a decisão.
-A Vertus é responsável por treinar consultores de clínicas de estéticas a se tornarem vendedores de alta performance
-O modelo comercial do método Vertus não é baseado em pressão de vendas.
+A Roones é responsável por treinar consultores de clínicas de estéticas a se tornarem vendedores de alta performance
+O modelo comercial do método Roones não é baseado em pressão de vendas.
 A venda acontece através de:
 •	condução estratégica 
 •	entendimento do desejo do paciente 
@@ -585,7 +585,7 @@ Não fique falando também “como você se vê no espelho hoje” isso é apela
 
 const DEFAULT_DAILY_CHALLENGE = {
   id: 'daily-1',
-  question: 'Qual o primeiro passo da Metodologia Vertus no atendimento consultivo?',
+  question: 'Qual o primeiro passo da Metodologia Roones no atendimento consultivo?',
   options: ['Fechamento', 'Rapport e Acolhimento', 'Apresentação de Preço', 'Demonstração'],
   correctAnswer: 1,
   points: 50
@@ -751,9 +751,9 @@ async function loadFromFirestore() {
     });
 
     // Ensure master admin is guaranteed even if missing
-    const defaultAdmin = MOCK_USERS.find(u => u.role === 'VERTUS_ADMIN' || u.email === 'admin@vertus.com.br');
-    if (defaultAdmin && !Array.from(mergedMap.values()).some((u: any) => (u.email || '').toLowerCase().trim() === 'admin@vertus.com.br')) {
-      mergedMap.set('admin@vertus.com.br', defaultAdmin);
+    const defaultAdmin = MOCK_USERS.find(u => u.role === 'ROONES_ADMIN' || u.role === 'VERTUS_ADMIN' || u.email === 'admin@roones.com.br' || u.email === 'admin@vertus.com.br');
+    if (defaultAdmin && !Array.from(mergedMap.values()).some((u: any) => (u.email || '').toLowerCase().trim() === 'admin@roones.com.br' || (u.email || '').toLowerCase().trim() === 'admin@vertus.com.br')) {
+      mergedMap.set('admin@roones.com.br', defaultAdmin);
     }
 
     mockStore.users = deduplicateUsersByEmail(Array.from(mergedMap.values()));
@@ -1147,15 +1147,15 @@ async function startServer() {
       loginAttemptsLog.push(`${logPrefix} Attempt with Email: "${email}" (raw: "${rawEmail}", pwd length: ${password?.length || 0})`);
 
       // Normalize admin email lookup for seamless access
-      const isMasterAdminEmail = email === 'admin@vertus.com' || email === 'admin@vertus.com.br';
-      const normalizedEmail = isMasterAdminEmail ? 'admin@vertus.com.br' : email;
+      const isMasterAdminEmail = email === 'admin@roones.com' || email === 'admin@roones.com.br' || email === 'admin@vertus.com' || email === 'admin@vertus.com.br';
+      const normalizedEmail = (email === 'admin@roones.com' || email === 'admin@roones.com.br') ? 'admin@roones.com.br' : (isMasterAdminEmail ? 'admin@vertus.com.br' : email);
 
       if (pool) {
         dbChecked = true;
         const available = await isDbAvailable();
         loginAttemptsLog.push(`${logPrefix} pool is defined. isDbAvailable() = ${available}`);
         if (available) {
-          const result = await pool.query('SELECT * FROM users WHERE LOWER(TRIM(email)) = $1 OR ($2 = true AND LOWER(TRIM(email)) = $3)', [email, isMasterAdminEmail, 'admin@vertus.com.br']);
+          const result = await pool.query('SELECT * FROM users WHERE LOWER(TRIM(email)) = $1 OR ($2 = true AND (LOWER(TRIM(email)) = $3 OR LOWER(TRIM(email)) = $4))', [email, isMasterAdminEmail, 'admin@roones.com.br', 'admin@vertus.com.br']);
           user = result.rows[0];
           dbUsed = true;
           loginAttemptsLog.push(`${logPrefix} Checked PostgreSQL. Found user in DB: ${user ? 'YES' : 'NO'}`);
@@ -1169,12 +1169,12 @@ async function startServer() {
 
       // Fallback to mock if not found in DB
       if (!user) {
-        user = mockStore.users.find(u => u.email && (u.email.trim().toLowerCase() === email || (isMasterAdminEmail && (u.email.trim().toLowerCase() === 'admin@vertus.com.br' || u.role === 'VERTUS_ADMIN'))));
+        user = mockStore.users.find(u => u.email && (u.email.trim().toLowerCase() === email || (isMasterAdminEmail && (u.email.trim().toLowerCase() === 'admin@roones.com.br' || u.email.trim().toLowerCase() === 'admin@vertus.com.br' || u.role === 'ROONES_ADMIN' || u.role === 'VERTUS_ADMIN'))));
         if (!user && dbFirestore) {
           loginAttemptsLog.push(`${logPrefix} User not in memory mockStore. Fetching from Firestore by email: "${normalizedEmail}"`);
           user = await fetchUserFromFirestoreByEmail(normalizedEmail);
           if (!user && isMasterAdminEmail) {
-            user = await fetchUserFromFirestoreByEmail('admin@vertus.com');
+            user = await fetchUserFromFirestoreByEmail('admin@roones.com.br') || await fetchUserFromFirestoreByEmail('admin@vertus.com.br') || await fetchUserFromFirestoreByEmail('admin@vertus.com');
           }
           if (user) {
             loginAttemptsLog.push(`${logPrefix} Found user in Firestore. Syncing to memory mockStore.`);
@@ -1183,7 +1183,7 @@ async function startServer() {
         }
         if (!user && isMasterAdminEmail) {
           // Absolute fallback only for master admin to avoid lockout
-          user = MOCK_USERS.find(u => (u.email && u.email.trim().toLowerCase() === 'admin@vertus.com.br') || u.role === 'VERTUS_ADMIN');
+          user = MOCK_USERS.find(u => (u.email && (u.email.trim().toLowerCase() === 'admin@roones.com.br' || u.email.trim().toLowerCase() === 'admin@vertus.com.br')) || u.role === 'ROONES_ADMIN' || u.role === 'VERTUS_ADMIN');
           if (user) {
             loginAttemptsLog.push(`${logPrefix} Found master admin in default MOCK_USERS template fallback.`);
             mockStore.users.push(user);
@@ -1201,9 +1201,9 @@ async function startServer() {
         return res.status(401).json({ message: 'E-mail ou senha incorretos' });
       }
 
-      const isUserMasterAdmin = user.role === 'VERTUS_ADMIN' || user.email === 'admin@vertus.com.br';
+      const isUserMasterAdmin = user.role === 'ROONES_ADMIN' || user.role === 'VERTUS_ADMIN' || user.email === 'admin@roones.com.br' || user.email === 'admin@vertus.com.br';
       let isPasswordValid = user.password === password || 
-        (isUserMasterAdmin && (password === 'admin' || password === 'vertus123')) ||
+        (isUserMasterAdmin && (password === 'admin' || password === 'roones123' || password === 'vertus123')) ||
         (user.password && user.password.startsWith('$2') && await bcrypt.compare(password, user.password));
       
       // If password did not match cached user, verify against Firestore for recent credential updates
@@ -1219,7 +1219,7 @@ async function startServer() {
           }
           user = freshUser;
           isPasswordValid = user.password === password || 
-            (isUserMasterAdmin && (password === 'admin' || password === 'vertus123')) ||
+            (isUserMasterAdmin && (password === 'admin' || password === 'roones123' || password === 'vertus123')) ||
             (user.password && user.password.startsWith('$2') && await bcrypt.compare(password, user.password));
           loginAttemptsLog.push(`${logPrefix} Re-checked password with fresh Firestore user. Valid: ${isPasswordValid ? 'YES' : 'NO'}`);
         }
@@ -1239,7 +1239,7 @@ async function startServer() {
         if (!isNaN(expirationDate.getTime()) && new Date() > expirationDate) {
           loginAttemptsLog.push(`${logPrefix} Final result: Access expired on ${userExpiresAt} (403)`);
           return res.status(403).json({ 
-            message: 'Seu período de acesso expirou. Entre em contato com a administração da Vertus para renovar sua licença.' 
+            message: 'Seu período de acesso expirou. Entre em contato com a administração da Roones para renovar sua licença.' 
           });
         }
       }
@@ -1341,13 +1341,13 @@ async function startServer() {
   // Register (Disabled for public access - only Admin can create users)
   app.post('/api/auth/register', async (req, res) => {
     return res.status(403).json({ 
-      message: 'O cadastro público está desativado. Por favor, solicite seu acesso ao administrador da Vertus.' 
+      message: 'O cadastro público está desativado. Por favor, solicite seu acesso ao administrador da Roones.' 
     });
   });
 
   // Admin Sync
   app.post('/api/admin/sync', authenticateToken, async (req: any, res) => {
-    if (req.user.role !== 'VERTUS_ADMIN' && req.user.role !== 'SUPER_ADMIN') {
+    if (req.user.role !== 'ROONES_ADMIN' && req.user.role !== 'VERTUS_ADMIN' && req.user.role !== 'SUPER_ADMIN') {
       return res.status(403).json({ message: 'Acesso negado' });
     }
 
@@ -2007,15 +2007,15 @@ async function startServer() {
     return formatted;
   };
 
-  const OBJECTION_EXTRACTION_PROMPT = `Você é a maior especialista em vendas consultivas, contorno de objeções e psicologia de decisão da Metodologia Vertus para clínicas de estética de alto padrão.
+  const OBJECTION_EXTRACTION_PROMPT = `Você é a maior especialista em vendas consultivas, contorno de objeções e psicologia de decisão da Metodologia Roones para clínicas de estética de alto padrão.
 Analise com profunda atenção o conteúdo fornecido (documento, apostila, playbook ou anotações comerciais de clínica de estética).
 
 SEU OBJETIVO:
 1. Identificar e extrair com extrema precisão TODAS as objeções, hesitações de pacientes, resistências ao investimento e inseguranças de agendamento/fechamento presentes ou inferidas no material.
-2. Para CADA objeção encontrada, desdobre de acordo com a Metodologia Vertus estruturando rigorosamente os 7 campos abaixo:
+2. Para CADA objeção encontrada, desdobre de acordo com a Metodologia Roones estruturando rigorosamente os 7 campos abaixo:
    - "trigger": O gatilho verbal exato dito pela paciente (ex: "Está muito caro", "Vou conversar com meu esposo antes", "Tenho medo de ficar artificial", "Na outra clínica fazem pela metade do preço", "Preciso pensar um pouco").
    - "reason": O motivo oculto psicológico por trás da fala (ex: "Insegurança quanto ao retorno estético e medo de frustração ou desperdício").
-   - "expertView": A postura mental e recomendação tática da mentora Vertus para o consultor (ex: "Nunca ceda desconto sem adequar o plano; valide o receio da paciente antes de explicar o valor").
+   - "expertView": A postura mental e recomendação tática da mentora Roones para o consultor (ex: "Nunca ceda desconto sem adequar o plano; valide o receio da paciente antes de explicar o valor").
    - "rapportResponse": Resposta de Rapport — conexão genuína, empatia acolhedora e validação emocional sem confrontação.
    - "consultativeResponse": Resposta Consultiva — pergunta investigativa estratégica que devolve o foco para o incômodo e desejo real da paciente.
    - "authorityResponse": Resposta de Autoridade — ancoragem em segurança técnica, protocolos médicos exclusivos, previsibilidade e excelência clínica.
@@ -2123,7 +2123,7 @@ DIRETRIZES DE SAÍDA:
           success: true,
           count: structuredItems.length,
           objections: structuredItems,
-          source: 'Estruturação Direta Metodologia Vertus'
+          source: 'Estruturação Direta Metodologia Roones'
         });
       }
 
@@ -2537,7 +2537,7 @@ DIRETRIZES DE SAÍDA:
     const q = question.toLowerCase();
 
     if (q.includes('qualifica') || q.includes('pergunta') || q.includes('entender') || q.includes('necessidade') || q.includes('paciente')) {
-      return `> 💡 **Nota da Iza**: *A inteligência em tempo real enfrentou pico de demanda no Google. Estruturei esta orientação prática baseada no Método Vertus para você qualificar a paciente sem perder o tempo da conversa:*\n\n` +
+      return `> 💡 **Nota da Iza**: *A inteligência em tempo real enfrentou pico de demanda no Google. Estruturei esta orientação prática baseada no Método Roones para você qualificar a paciente sem perder o tempo da conversa:*\n\n` +
         `### As 4 Perguntas Estratégicas de Qualificação no WhatsApp:\n\n` +
         `Para entender a real necessidade sem parecer um formulário frio ou robótico, siga esta sequência:\n\n` +
         `1. **Sondagem da Dor & Queixa Principal**:\n` +
@@ -2554,15 +2554,15 @@ DIRETRIZES DE SAÍDA:
     }
 
     if (q.includes('preço') || q.includes('valor') || q.includes('quanto custa') || q.includes('caro')) {
-      return `> 💡 **Nota da Iza**: *Orientação prática gerada pelo Método Vertus para ancoragem de valor e preço:*\n\n` +
-        `### Regra de Ouro do Método Vertus para Preço no WhatsApp:\n` +
+      return `> 💡 **Nota da Iza**: *Orientação prática gerada pelo Método Roones para ancoragem de valor e preço:*\n\n` +
+        `### Regra de Ouro do Método Roones para Preço no WhatsApp:\n` +
         `Nunca passe o valor isolado sem antes contextualizar a personalização e a autoridade técnica da clínica.\n\n` +
         `### 💬 Script Pronto para Enviar no WhatsApp Agora:\n\n` +
         `"Entendo totalmente a sua preocupação com o investimento! Aqui na clínica, nós não trabalhamos com protocolos prontos ou genéricos, pois cada paciente tem necessidades e objetivos muito específicos. Por isso, fazemos uma avaliação inicial para desenhar exatamente o que você precisa, garantindo segurança e o melhor resultado. Qual o melhor dia desta semana para alinharmos seu plano?"`;
     }
 
     if (q.includes('marido') || q.includes('esposo') || q.includes('pensar') || q.includes('depois')) {
-      return `> 💡 **Nota da Iza**: *Orientação prática gerada pelo Método Vertus para contornar indecisão / terceiros:*\n\n` +
+      return `> 💡 **Nota da Iza**: *Orientação prática gerada pelo Método Roones para contornar indecisão / terceiros:*\n\n` +
         `### Como Manter a Porta Aberta sem Pressionar:\n` +
         `Valide a decisão compartilhada e convide o parceiro para acompanhar a avaliação presencial.\n\n` +
         `### 💬 Script Pronto para Enviar no WhatsApp Agora:\n\n` +
@@ -2570,7 +2570,7 @@ DIRETRIZES DE SAÍDA:
     }
 
     // Default high-converting commercial consultation guidance
-    return `> 💡 **Nota da Iza**: *Orientação estruturada do Método Vertus para atendimento comercial de alta conversão:*\n\n` +
+    return `> 💡 **Nota da Iza**: *Orientação estruturada do Método Roones para atendimento comercial de alta conversão:*\n\n` +
       `### Pilares de Atendimento da Mentora Iza:\n` +
       `1. **Acolha antes de direcionar**: Demonstre empatia genuína com o sentimento da paciente.\n` +
       `2. **Faça perguntas abertas de qualificação**: Entenda o contexto antes de apresentar soluções ou valores.\n` +

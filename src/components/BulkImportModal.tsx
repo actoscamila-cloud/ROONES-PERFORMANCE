@@ -29,7 +29,7 @@ interface BulkImportModalProps {
   onImportSuccess: (importedCount: number) => void;
 }
 
-const SAMPLE_RAW_TEXT = `Biblioteca de Objeções - Metodologia Vertus
+const SAMPLE_RAW_TEXT = `Biblioteca de Objeções - Metodologia Roones
 
 1. "Está muito caro, achei o valor alto"
 Motivo: Insegurança financeira e falta de percepção de valor dos protocolos exclusivos.
@@ -79,8 +79,8 @@ const BulkImportModal: React.FC<BulkImportModalProps> = ({ isOpen, onClose, onIm
   const [isDragOver, setIsDragOver] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Fast Client-Side Parser for Structured Vertus Text (01 — ..., Visão do Especialista, Rapport, etc.)
-  const parseStructuredVertusTextClient = (text: string): Partial<Objection>[] => {
+  // Fast Client-Side Parser for Structured Roones Text (01 — ..., Visão do Especialista, Rapport, etc.)
+  const parseStructuredRoonesTextClient = (text: string): Partial<Objection>[] => {
     if (!text || text.trim().length < 5) return [];
     const blocks = text.split(/(?=(?:^|\n)\s*(?:\d+[\s\.\-—–]+|[#]+\s*\d*|\bObjeção\s*\d*))/i).filter(b => b.trim().length > 0);
     const parsed: Partial<Objection>[] = [];
@@ -134,16 +134,16 @@ const BulkImportModal: React.FC<BulkImportModalProps> = ({ isOpen, onClose, onIm
   };
 
   const detectedStructuredCount = React.useMemo(() => {
-    return parseStructuredVertusTextClient(rawText).length;
+    return parseStructuredRoonesTextClient(rawText).length;
   }, [rawText]);
 
   const processRawTextInstantly = () => {
-    const items = parseStructuredVertusTextClient(rawText);
+    const items = parseStructuredRoonesTextClient(rawText);
     if (items.length > 0) {
       setExtractedObjections(items);
-      setExtractedSource(`Texto Estruturado Vertus (${items.length} itens)`);
+      setExtractedSource(`Texto Estruturado Roones (${items.length} itens)`);
       setInputText(JSON.stringify(items, null, 2));
-      toast.success(`${items.length} objeções organizadas com sucesso com a Metodologia Vertus!`);
+      toast.success(`${items.length} objeções organizadas com sucesso com a Metodologia Roones!`);
     } else {
       processRawTextWithAI();
     }
@@ -157,17 +157,17 @@ const BulkImportModal: React.FC<BulkImportModalProps> = ({ isOpen, onClose, onIm
     }
 
     // If client parser already detected structured items, use them directly without waiting
-    const localStructured = parseStructuredVertusTextClient(rawText);
+    const localStructured = parseStructuredRoonesTextClient(rawText);
     if (localStructured.length > 0) {
       setExtractedObjections(localStructured);
-      setExtractedSource(`Texto Estruturado Vertus (${localStructured.length} itens)`);
+      setExtractedSource(`Texto Estruturado Roones (${localStructured.length} itens)`);
       setInputText(JSON.stringify(localStructured, null, 2));
       toast.success(`${localStructured.length} objeções estruturadas com sucesso!`);
       return;
     }
 
     setIsAnalyzingAI(true);
-    setAiStatusMessage('A Iza está lendo o texto e organizando os scripts da Metodologia Vertus...');
+    setAiStatusMessage('A Iza está lendo o texto e organizando os scripts da Metodologia Roones...');
 
     try {
       const res = await api.post('/objections/extract-text', {
@@ -178,7 +178,7 @@ const BulkImportModal: React.FC<BulkImportModalProps> = ({ isOpen, onClose, onIm
         setExtractedObjections(res.data.objections);
         setExtractedSource(res.data.source || 'Texto Livre Processado');
         setInputText(JSON.stringify(res.data.objections, null, 2));
-        toast.success(`Pronto! ${res.data.objections.length} objeções organizadas com a Metodologia Vertus.`);
+        toast.success(`Pronto! ${res.data.objections.length} objeções organizadas com a Metodologia Roones.`);
       } else {
         toast.error('Nenhuma objeção pôde ser estruturada a partir do texto informado.');
       }
@@ -412,7 +412,7 @@ const BulkImportModal: React.FC<BulkImportModalProps> = ({ isOpen, onClose, onIm
               <h3 className="font-serif font-bold text-lg text-vertus-white flex items-center gap-2">
                 <span>Importação em Lote de Objeções</span>
                 <span className="text-[10px] bg-vertus-gold/15 text-vertus-gold border border-vertus-gold/30 px-2 py-0.5 rounded-full font-sans font-semibold">
-                  IA Vertus
+                  IA Roones
                 </span>
               </h3>
               <p className="text-xs text-vertus-white/50">
@@ -549,7 +549,7 @@ const BulkImportModal: React.FC<BulkImportModalProps> = ({ isOpen, onClose, onIm
               <div className="space-y-1.5">
                 <h4 className="text-sm font-semibold text-vertus-white flex items-center justify-center gap-2">
                   <Sparkles className="w-4 h-4 text-vertus-gold animate-pulse" />
-                  <span>Inteligência Artificial Vertus em Ação</span>
+                  <span>Inteligência Artificial Roones em Ação</span>
                 </h4>
                 <p className="text-xs text-vertus-gold font-mono">
                   {aiStatusMessage || 'A Iza está identificando as objeções e estruturando os 7 pilares...'}
@@ -842,7 +842,7 @@ const BulkImportModal: React.FC<BulkImportModalProps> = ({ isOpen, onClose, onIm
 Exemplo:
 - Paciente diz: 'Achei o valor muito puxado'
 - Resposta sugerida: 'Super entendo, me conta o que mais te chamou atenção...'
-- Ou qualquer texto livre sem formatação: a IA da Vertus vai identificar os gatilhos e estruturar tudo nos 7 pilares automaticamente!"
+- Ou qualquer texto livre sem formatação: a IA da Roones vai identificar os gatilhos e estruturar tudo nos 7 pilares automaticamente!"
                 className="w-full bg-vertus-bg border border-vertus-gray focus:border-vertus-gold/50 rounded-2xl p-4 text-xs leading-relaxed outline-none text-vertus-white resize-none custom-scrollbar placeholder:text-vertus-white/30"
               />
 
@@ -851,7 +851,7 @@ Exemplo:
                   <div className="flex items-center gap-2">
                     <Sparkles className="w-4 h-4 text-vertus-gold shrink-0" />
                     <span className="text-xs text-vertus-gold font-medium">
-                      <strong>{detectedStructuredCount}</strong> {detectedStructuredCount === 1 ? 'objeção identificada' : 'objeções identificadas'} no padrão Metodologia Vertus!
+                      <strong>{detectedStructuredCount}</strong> {detectedStructuredCount === 1 ? 'objeção identificada' : 'objeções identificadas'} no padrão Metodologia Roones!
                     </span>
                   </div>
                   <button
@@ -868,7 +868,7 @@ Exemplo:
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
                 <p className="text-[11px] text-vertus-white/50">
                   {detectedStructuredCount > 0 
-                    ? 'Padrão Vertus identificado no texto. Você pode organizar instantaneamente ou utilizar a IA.'
+                    ? 'Padrão Roones identificado no texto. Você pode organizar instantaneamente ou utilizar a IA.'
                     : 'A IA lerá o texto, identificará as falas e gerará os scripts de Rapport, Consultivo e Autoridade.'}
                 </p>
 
@@ -991,11 +991,11 @@ Exemplo:
             </div>
           )}
 
-          {/* Metodologia Vertus card footer note */}
+          {/* Metodologia Roones card footer note */}
           <div className="bg-vertus-gold/5 border border-vertus-gold/20 rounded-xl p-3 text-[11px] text-vertus-white/70 space-y-1">
             <strong className="text-vertus-gold block font-semibold flex items-center gap-1.5">
               <Sparkles className="w-3 h-3" />
-              Metodologia Vertus de Gestão de Objeções:
+              Metodologia Roones de Gestão de Objeções:
             </strong>
             <p>
               O sistema organiza automaticamente os 7 pilares: <code>trigger</code> (Gatilho Verbal), <code>reason</code> (Motivo Oculto), <code>expertView</code> (Visão Especialista), <code>rapportResponse</code> (Rapport), <code>consultativeResponse</code> (Consultiva), <code>authorityResponse</code> (Autoridade) e <code>response</code> (WhatsApp Geral).

@@ -15,9 +15,27 @@ const Layout: React.FC = () => {
 
   const isFullScreenPage = location.pathname === '/' || location.pathname === '/ia' || location.pathname === '/roleplay';
 
+  // Apply title globally
+  React.useEffect(() => {
+    const titles: Record<string, string> = {
+      '/': 'ROONES PERFORMANCE | Iza IA',
+      '/ia': 'ROONES PERFORMANCE | Iza IA',
+      '/ia-roones': 'ROONES PERFORMANCE | Iza IA',
+      '/ia-vertus': 'ROONES PERFORMANCE | Iza IA',
+      '/objections': 'ROONES PERFORMANCE | Banco de Objeções',
+      '/tracks': 'ROONES PERFORMANCE | Trilhas de Treinamento',
+      '/roleplay': 'ROONES PERFORMANCE | Roleplay Comercial',
+      '/ranking': 'ROONES PERFORMANCE | Ranking & Performance',
+      '/admin': 'ROONES PERFORMANCE | Gestão Administrativa',
+      '/classes': 'ROONES PERFORMANCE | Aulas Gravadas',
+      '/profile': 'ROONES PERFORMANCE | Meu Perfil',
+    };
+    document.title = titles[location.pathname] || 'ROONES PERFORMANCE';
+  }, [location.pathname]);
+
   // Apply theme globally
   React.useEffect(() => {
-    const savedMode = localStorage.getItem('vertus_theme_mode') || user?.themeMode || 'dark';
+    const savedMode = localStorage.getItem('roones_theme_mode') || localStorage.getItem('vertus_theme_mode') || user?.themeMode || 'dark';
     const isLight = savedMode === 'light';
 
     if (isLight) {
@@ -49,7 +67,7 @@ const Layout: React.FC = () => {
               transition={{ duration: 0.8, ease: "easeOut" }}
               className="text-5xl font-serif font-bold tracking-[0.24em] text-vertus-gold mb-2"
             >
-              VERTUS
+              ROONES
             </motion.div>
             <motion.div 
               initial={{ y: 10, opacity: 0 }}

@@ -1,5 +1,5 @@
 
-export type UserRole = 'CONSULTOR' | 'SUPER_ADMIN' | 'VERTUS_ADMIN';
+export type UserRole = 'CONSULTOR' | 'SUPER_ADMIN' | 'ROONES_ADMIN' | 'VERTUS_ADMIN';
 
 export interface Badge {
   id: string;

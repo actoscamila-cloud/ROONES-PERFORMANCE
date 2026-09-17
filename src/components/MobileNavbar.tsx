@@ -29,7 +29,7 @@ export const MobileHeader: React.FC = () => {
       case '/admin':
         return 'Painel Administrativo';
       default:
-        return 'VERTUS PERFORMANCE';
+        return 'ROONES PERFORMANCE';
     }
   };
 
@@ -41,7 +41,7 @@ export const MobileHeader: React.FC = () => {
           className="flex flex-col text-left active:scale-95 transition-transform shrink-0 cursor-pointer"
         >
           <span className="font-serif font-bold text-xs sm:text-sm text-vertus-gold tracking-[0.2em] leading-none">
-            VERTUS
+            ROONES
           </span>
           <span className="text-[6.5px] sm:text-[7px] font-sans font-semibold tracking-[0.25em] text-vertus-sidebar-text/60 light:text-stone-600 uppercase mt-0.5 leading-none">
             PERFORMANCE
@@ -114,7 +114,7 @@ export const MobileBottomNav: React.FC = () => {
     { icon: User, label: 'Meu Espaço', path: '/perfil' },
   ];
 
-  if (user?.role === 'VERTUS_ADMIN' || user?.role === 'SUPER_ADMIN') {
+  if (user?.role === 'ROONES_ADMIN' || user?.role === 'VERTUS_ADMIN' || user?.role === 'SUPER_ADMIN') {
     navItems.push({ icon: ShieldCheck, label: 'Admin', path: '/admin' });
   }
 

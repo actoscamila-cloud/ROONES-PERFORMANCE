@@ -72,7 +72,7 @@ export const RoleplayExecutiveSummaryModal: React.FC<RoleplayExecutiveSummaryMod
     setIsSaved(false);
 
     try {
-      const token = localStorage.getItem('vertus_auth_token');
+      const token = localStorage.getItem('roones_token') || localStorage.getItem('vertus_token') || localStorage.getItem('vertus_auth_token');
       const res = await fetch('/api/ai/roleplay-summary', {
         method: 'POST',
         headers: {
@@ -95,14 +95,14 @@ export const RoleplayExecutiveSummaryModal: React.FC<RoleplayExecutiveSummaryMod
         }
       }
     } catch (err) {
-      console.warn('Erro na requisição da IA, aplicando motor de diagnóstico Vertus:', err);
+      console.warn('Erro na requisição da IA, aplicando motor de diagnóstico Roones:', err);
     }
 
     // Heuristic diagnostic fallback (Garante entrega imediata mesmo sem rede ou API key)
     const userReplies = messages.filter(m => m.role === 'user');
     const userTextCombined = userReplies.map(m => m.text).join(' ').toLowerCase();
 
-    // Check specific Vertus patterns
+    // Check specific Roones patterns
     const askedQuestions = (userTextCombined.match(/\?/g) || []).length;
     const mentionedPriceEarly = userTextCombined.includes('r$') || userTextCombined.includes('reais') || userTextCombined.includes('parcel');
     const validatedEmotion = userTextCombined.includes('entendo') || userTextCombined.includes('compreendo') || userTextCombined.includes('comum');
@@ -154,7 +154,7 @@ export const RoleplayExecutiveSummaryModal: React.FC<RoleplayExecutiveSummaryMod
       strengths,
       improvementAreas: improvements,
       recommendedScript: '"Compreendo perfeitamente sua cautela com o investimento, Maria. Antes de falarmos de números, me conta uma coisa: além do valor, o que é mais importante para você se sentir 100% segura com o resultado do procedimento?"',
-      practicalTip: 'Metodologia Vertus: A paciente nunca compra o procedimento em si; ela compra a segurança, o rejuvenescimento e a autoestima. Conduza pelo desejo.',
+      practicalTip: 'Metodologia Roones: A paciente nunca compra o procedimento em si; ela compra a segurança, o rejuvenescimento e a autoestima. Conduza pelo desejo.',
       date: new Date().toLocaleDateString('pt-BR')
     };
 
@@ -189,7 +189,7 @@ ${summary.practicalTip || ''}`;
   const handleCopySummary = () => {
     if (!summary) return;
 
-    const formattedText = `📋 *RESUMO EXECUTIVO PÓS-ROLEPLAY • VERTUS PERFORMANCE*
+    const formattedText = `📋 *RESUMO EXECUTIVO PÓS-ROLEPLAY • ROONES PERFORMANCE*
 🎯 *Cenário:* ${summary.scenarioTitle}
 ⭐ *Nota de Desempenho:* ${summary.score}/10 (${summary.headline})
 📅 *Data:* ${summary.date}
@@ -217,9 +217,10 @@ ${summary.recommendedScript}
 
     try {
       // 1. Salvar no localStorage de planos de desenvolvimento
-      const existingPlansRaw = localStorage.getItem('vertus_dev_plans');
+      const existingPlansRaw = localStorage.getItem('roones_dev_plans') || localStorage.getItem('vertus_dev_plans');
       const existingPlans = existingPlansRaw ? JSON.parse(existingPlansRaw) : [];
       const updatedPlans = [summary, ...existingPlans.filter((p: any) => p.id !== summary.id)].slice(0, 30);
+      localStorage.setItem('roones_dev_plans', JSON.stringify(updatedPlans));
       localStorage.setItem('vertus_dev_plans', JSON.stringify(updatedPlans));
 
       // 2. Registrar como atividade recente no sistema
@@ -272,7 +273,7 @@ ${summary.recommendedScript}
                   Resumo Executivo Pós-Roleplay
                 </h2>
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-vertus-gold/20 text-vertus-gold font-bold uppercase tracking-wider border border-vertus-gold/30">
-                  Metodologia Vertus
+                  Metodologia Roones
                 </span>
               </div>
               <p className="text-xs text-vertus-white/60 truncate max-w-sm sm:max-w-md mt-0.5">

@@ -34,7 +34,7 @@ const Ranking: React.FC = () => {
         <div className="w-20 h-20 gold-gradient rounded-3xl flex items-center justify-center mx-auto mb-6 vertus-shadow hover:scale-110 transition-transform cursor-default">
           <Trophy className="w-10 h-10 text-vertus-bg" />
         </div>
-        <h1 className="text-4xl font-serif font-bold mb-2 tracking-tight">Elite Vertus</h1>
+        <h1 className="text-4xl font-serif font-bold mb-2 tracking-tight">Elite Roones</h1>
         <p className="text-vertus-white/50">Os consultores de maior performance da rede. A competição gera excelência.</p>
       </motion.header>
 

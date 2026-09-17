@@ -138,7 +138,7 @@ const RecordedClasses: React.FC = () => {
               <div className="relative aspect-video overflow-hidden">
                 <MediaImage 
                   mediaId={module.thumbnail || module.trackThumbnail}
-                  fallback={`https://picsum.photos/seed/vertus-class-${module.id}/800/450`}
+                  fallback={`https://picsum.photos/seed/roones-class-${module.id}/800/450`}
                   alt={module.title} 
                   className="w-full h-full object-cover transition-all duration-700 grayscale group-hover:grayscale-0 group-hover:scale-110"
                 />

@@ -1,5 +1,5 @@
 {
-  "name": "VERTUS PERFORMANCE",
+  "name": "ROONES PERFORMANCE",
   "description": "Plataforma de inteligência comercial com Iza (IA de Vendas 24/7) e Banco Estratégico de Objeções.",
   "requestFramePermissions": ["camera", "microphone"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]

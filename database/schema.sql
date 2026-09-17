@@ -1,4 +1,4 @@
--- Database Schema for Vertus University
+-- Database Schema for Roones University
 
 -- Users Table
 CREATE TABLE IF NOT EXISTS users (

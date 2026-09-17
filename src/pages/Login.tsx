@@ -20,6 +20,10 @@ import { toast } from 'sonner';
   const { clearAllCache } = useData();
   const navigate = useNavigate();
 
+  React.useEffect(() => {
+    document.title = 'ROONES PERFORMANCE | Acesso Restrito';
+  }, []);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
@@ -55,7 +59,7 @@ import { toast } from 'sonner';
       >
         <div className="flex flex-col items-center mb-8 text-center select-none">
           <h1 className="text-4xl font-serif font-bold tracking-[0.24em] text-vertus-gold mb-1">
-            VERTUS
+            ROONES
           </h1>
           <span className="text-xs font-sans font-medium tracking-[0.38em] text-vertus-white/60 uppercase">
             PERFORMANCE
@@ -141,7 +145,7 @@ import { toast } from 'sonner';
 
         <div className="mt-8 pt-6 border-t border-vertus-gray/60 text-center">
           <p className="text-xs text-vertus-white/40">
-            Acesso restrito e exclusivo para consultores e parceiros Vertus.
+            Acesso restrito e exclusivo para consultores e parceiros Roones.
           </p>
         </div>
       </motion.div>

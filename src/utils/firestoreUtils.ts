@@ -63,6 +63,7 @@ export function handleFirestoreError(error: unknown, operationType: OperationTyp
   if (isQuotaExceeded) {
     console.warn(`[Firestore Quota Exceeded] Operation: ${operationType} on ${path}:`, errMessage);
     if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('roones:firestore-quota-exceeded', { detail: errInfo }));
       window.dispatchEvent(new CustomEvent('vertus:firestore-quota-exceeded', { detail: errInfo }));
     }
     return;

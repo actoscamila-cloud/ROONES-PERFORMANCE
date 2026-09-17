@@ -19,7 +19,7 @@ export const MONOGRAM_STYLES: MonogramConfig[] = [
   },
   {
     id: 'prestige',
-    name: 'Dourado Vertus',
+    name: 'Dourado Roones',
     desc: 'Ouro metálico com tipografia escura de alto contraste',
     previewClass: 'bg-gradient-to-br from-amber-400 via-amber-500 to-amber-600 text-stone-950 border border-amber-300 shadow-md shadow-amber-500/25',
   },

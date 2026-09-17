@@ -2,19 +2,24 @@
 <img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
 </div>
 
-# Run and deploy your AI Studio app
+# ROONES PERFORMANCE
 
-This contains everything you need to run your app locally.
+Plataforma de inteligência comercial com a Iza (IA de Vendas Consultivas 24/7), Banco Estratégico de Objeções e Trilhas de Capacitação Comercial para clínicas de estética.
 
-View your app in AI Studio: https://ai.studio/apps/27ab27ff-5e30-42e6-9da0-6379f1b34b66
+Visualizar no Google AI Studio: https://ai.studio/apps/27ab27ff-5e30-42e6-9da0-6379f1b34b66
 
-## Run Locally
+## Como executar localmente
 
-**Prerequisites:**  Node.js
+**Pré-requisitos:** Node.js (v18+)
 
+1. Instalar as dependências:
+   ```bash
+   npm install
+   ```
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+2. Definir a variável `GEMINI_API_KEY` no arquivo `.env` com sua chave do Google Gemini.
+
+3. Iniciar a aplicação:
+   ```bash
+   npm run dev
+   ```

@@ -159,7 +159,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
                           3
                         </div>
                         <p>
-                          Toque em <strong>Adicionar</strong> no canto superior. O ícone da Vertus funcionará como um app nativo.
+                          Toque em <strong>Adicionar</strong> no canto superior. O ícone da Roones funcionará como um app nativo.
                         </p>
                       </div>
                     </div>

@@ -38,7 +38,7 @@ const Objections: React.FC = () => {
   const [filterMode, setFilterMode] = useState<'all' | 'fav'>('all');
   const [favorites, setFavorites] = useState<string[]>(() => {
     try {
-      const saved = localStorage.getItem('vertus_fav_objections');
+      const saved = localStorage.getItem('roones_fav_objections') || localStorage.getItem('vertus_fav_objections');
       return saved ? JSON.parse(saved) : [];
     } catch {
       return [];
@@ -47,6 +47,7 @@ const Objections: React.FC = () => {
 
   useEffect(() => {
     try {
+      localStorage.setItem('roones_fav_objections', JSON.stringify(favorites));
       localStorage.setItem('vertus_fav_objections', JSON.stringify(favorites));
     } catch (e) {
       console.error(e);
@@ -159,7 +160,7 @@ const Objections: React.FC = () => {
               Banco Estratégico de Objeções
             </h1>
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-vertus-gold/15 text-vertus-gold border border-vertus-gold/30 uppercase tracking-wider shrink-0">
-              Metodologia Vertus
+              Metodologia Roones
             </span>
           </div>
           <p className="text-xs sm:text-sm text-vertus-white/50 leading-relaxed break-words">
@@ -304,7 +305,7 @@ const Objections: React.FC = () => {
                     <div className="flex items-center gap-1.5 mb-1">
                       <AlertCircle className="w-3.5 h-3.5 text-vertus-gold shrink-0" />
                       <span className="text-[10px] font-bold text-vertus-gold uppercase tracking-widest">
-                        Visão do Especialista Vertus
+                        Visão do Especialista Roones
                       </span>
                     </div>
                     <p className="text-xs text-vertus-white/70 leading-relaxed italic break-words">
@@ -471,7 +472,7 @@ const Objections: React.FC = () => {
                 <Star className="w-10 h-10 text-amber-400/40 mx-auto" />
                 <h4 className="text-vertus-white font-serif font-bold text-base">Nenhuma objeção favoritada ainda</h4>
                 <p className="text-vertus-white/50 text-xs sm:text-sm font-medium max-w-md mx-auto">
-                  Clique na estrela ⭐ no canto superior de qualquer uma das 24 objeções da Vertus para salvá-la como favorita e acessá-la rapidamente aqui.
+                  Clique na estrela ⭐ no canto superior de qualquer uma das 24 objeções da Roones para salvá-la como favorita e acessá-la rapidamente aqui.
                 </p>
                 <button
                   onClick={() => setFilterMode('all')}

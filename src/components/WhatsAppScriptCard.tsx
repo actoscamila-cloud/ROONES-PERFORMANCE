@@ -189,7 +189,7 @@ export const WhatsAppScriptCard: React.FC<WhatsAppScriptCardProps> = ({
         </div>
       </div>
 
-      {/* 2. BASTIDORES & ESTRATÉGIA DO MÉTODO VERTUS */}
+      {/* 2. BASTIDORES & ESTRATÉGIA DO MÉTODO ROONES */}
       {parsed.strategyText && (
         <div className="rounded-xl border border-vertus-gold/20 light:border-amber-300/80 bg-vertus-card/70 light:bg-white overflow-hidden transition-all light:shadow-xs">
           <button
@@ -203,7 +203,7 @@ export const WhatsAppScriptCard: React.FC<WhatsAppScriptCardProps> = ({
               </div>
               <div>
                 <span className="text-xs font-bold text-vertus-gold light:text-amber-900 tracking-wide block">
-                  Visão de Bastidores • Método Vertus
+                  Visão de Bastidores • Método Roones
                 </span>
                 <span className="text-[10px] text-vertus-white/50 light:text-stone-600 block">
                   Por que essa abordagem funciona e o que observar a seguir

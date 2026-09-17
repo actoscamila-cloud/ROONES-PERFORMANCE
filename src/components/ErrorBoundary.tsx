@@ -40,6 +40,8 @@ export class ErrorBoundary extends Component<Props, State> {
           await reg.unregister();
         }
       }
+      localStorage.removeItem('roones_chat_sessions');
+      localStorage.removeItem('roones_activities');
       localStorage.removeItem('vertus_chat_sessions');
       localStorage.removeItem('vertus_activities');
     } catch (e) {
@@ -57,7 +59,7 @@ export class ErrorBoundary extends Component<Props, State> {
           </div>
 
           <h1 className="text-2xl font-serif font-bold text-[#C9A96E] mb-2 tracking-wide">
-            VERTUS PERFORMANCE
+            ROONES PERFORMANCE
           </h1>
           <p className="text-sm text-neutral-400 max-w-sm mb-6 leading-relaxed">
             Houve uma instabilidade temporária ao carregar a interface no seu dispositivo.

@@ -41,7 +41,7 @@ const Sidebar: React.FC = () => {
     { icon: User, label: 'Meu Espaço', path: '/perfil' },
   ];
 
-  if (user?.role === 'VERTUS_ADMIN' || user?.role === 'SUPER_ADMIN') {
+  if (user?.role === 'ROONES_ADMIN' || user?.role === 'VERTUS_ADMIN' || user?.role === 'SUPER_ADMIN') {
     navItems.push({ icon: ShieldCheck, label: 'Painel Admin', path: '/admin' });
   }
 
@@ -54,7 +54,7 @@ const Sidebar: React.FC = () => {
         {!isCollapsed ? (
           <div className="flex flex-col items-center justify-center text-center py-2 select-none group cursor-pointer">
             <h1 className="text-2xl font-serif font-bold tracking-[0.22em] text-vertus-gold drop-shadow-sm leading-tight transition-transform duration-300 group-hover:scale-105">
-              VERTUS
+              ROONES
             </h1>
             <span className="text-[9px] sm:text-[10px] font-sans font-semibold tracking-[0.38em] text-vertus-sidebar-text/70 light:text-stone-600 mt-1 uppercase">
               PERFORMANCE
@@ -63,7 +63,7 @@ const Sidebar: React.FC = () => {
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center py-2 select-none">
-            <span className="text-xl font-serif font-bold text-vertus-gold tracking-widest">V</span>
+            <span className="text-xl font-serif font-bold text-vertus-gold tracking-widest">R</span>
             <span className="text-[7px] font-sans font-bold tracking-[0.2em] text-vertus-sidebar-text/50 uppercase">P</span>
           </div>
         )}

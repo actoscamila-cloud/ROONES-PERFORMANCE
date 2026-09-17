@@ -90,7 +90,7 @@ export const IzaGuideModal: React.FC<IzaGuideModalProps> = ({
 
   const supportNumber = '+55 43 98442-0087';
   const supportRawNumber = '5543984420087';
-  const supportMessage = encodeURIComponent('Olá! Estou usando a Iza na Vertus Performance e gostaria de tirar uma dúvida de suporte comercial.');
+  const supportMessage = encodeURIComponent('Olá! Estou usando a Iza na Roones Performance e gostaria de tirar uma dúvida de suporte comercial.');
   const whatsappUrl = `https://wa.me/${supportRawNumber}?text=${supportMessage}`;
 
   const promptExamples = [
@@ -461,7 +461,7 @@ export const IzaGuideModal: React.FC<IzaGuideModalProps> = ({
                   </h3>
                 </div>
                 <p className="text-xs text-vertus-white/70 light:text-stone-600 leading-relaxed">
-                  A Vertus Performance foi desenvolvida com tecnologia PWA de ponta. Isso significa que você tem duas formas fantásticas de trabalhar:
+                  A Roones Performance foi desenvolvida com tecnologia PWA de ponta. Isso significa que você tem duas formas fantásticas de trabalhar:
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
@@ -528,7 +528,7 @@ export const IzaGuideModal: React.FC<IzaGuideModalProps> = ({
                     <div className="flex items-center gap-2 min-w-0">
                       <div className="flex flex-col text-left shrink-0">
                         <span className="font-serif font-bold text-[11px] sm:text-xs text-vertus-gold tracking-[0.2em] leading-none">
-                          VERTUS
+                          ROONES
                         </span>
                         <span className="text-[6.5px] sm:text-[7px] font-sans font-semibold tracking-[0.25em] text-vertus-sidebar-text/60 uppercase mt-0.5 leading-none">
                           PERFORMANCE
@@ -619,7 +619,7 @@ export const IzaGuideModal: React.FC<IzaGuideModalProps> = ({
                       <span>Confirme "Instalar"</span>
                     </div>
                     <p className="text-[11px] text-vertus-white/70 light:text-stone-600 leading-relaxed">
-                      Confirme e pronto! O ícone da Vertus fica na sua tela de início, pronto para uso diário em tela cheia.
+                      Confirme e pronto! O ícone da Roones fica na sua tela de início, pronto para uso diário em tela cheia.
                     </p>
                   </div>
                 </div>
@@ -717,7 +717,7 @@ export const IzaGuideModal: React.FC<IzaGuideModalProps> = ({
                     </li>
                     <li className="flex items-start gap-2.5">
                       <span className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">✓</span>
-                      <span>Confirme em <strong>Instalar</strong>. O ícone da Vertus será adicionado aos seus aplicativos!</span>
+                      <span>Confirme em <strong>Instalar</strong>. O ícone da Roones será adicionado aos seus aplicativos!</span>
                     </li>
                   </ol>
                 </div>
@@ -812,8 +812,8 @@ export const IzaGuideModal: React.FC<IzaGuideModalProps> = ({
         <div className="px-4 sm:px-6 py-3 border-t border-vertus-gray/60 light:border-stone-300 flex items-center justify-between gap-3 bg-vertus-bg/40 light:bg-stone-100/60 shrink-0 text-xs">
           <div className="flex items-center gap-2 text-vertus-white/50 light:text-stone-600 text-[11px]">
             <Sparkles className="w-3.5 h-3.5 text-vertus-gold light:text-amber-800 shrink-0" />
-            <span className="hidden xs:inline">VERTUS PERFORMANCE • Método Comercial de Alta Conversão</span>
-            <span className="xs:hidden">VERTUS PERFORMANCE</span>
+            <span className="hidden xs:inline">ROONES PERFORMANCE • Método Comercial de Alta Conversão</span>
+            <span className="xs:hidden">ROONES PERFORMANCE</span>
           </div>
 
           <button

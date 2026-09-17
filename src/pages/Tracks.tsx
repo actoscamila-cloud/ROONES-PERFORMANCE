@@ -392,7 +392,7 @@ const Tracks: React.FC = () => {
               <div className="p-3 bg-vertus-gray/30 rounded-xl border border-vertus-gray">
                 <p className="text-[10px] text-vertus-white/40 uppercase tracking-widest font-bold mb-1">Objetivo do Módulo</p>
                 <p className="text-xs text-vertus-white/80">
-                  Este módulo foi desenhado para fornecer as ferramentas práticas e o conhecimento teórico necessário para dominar este pilar da metodologia Vertus.
+                  Este módulo foi desenhado para fornecer as ferramentas práticas e o conhecimento teórico necessário para dominar este pilar da metodologia Roones.
                 </p>
               </div>
 
@@ -484,7 +484,7 @@ const Tracks: React.FC = () => {
                   <div className="w-full aspect-video rounded-2xl overflow-hidden border border-vertus-gray">
                     <MediaImage 
                       mediaId={viewingModule.thumbnail || selectedTrack.thumbnail} 
-                      fallback={`https://picsum.photos/seed/vertus-track-${viewingModule.id}/800/450`}
+                      fallback={`https://picsum.photos/seed/roones-track-${viewingModule.id}/800/450`}
                       alt={viewingModule.title} 
                       className="w-full h-full object-cover" 
                     />
