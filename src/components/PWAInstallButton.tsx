@@ -119,7 +119,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
                       {isIOS || isAndroid ? <Smartphone className="w-5 h-5" /> : <Monitor className="w-5 h-5" />}
                     </div>
                     <div>
-                      <h3 className="text-sm font-bold text-vertus-white">Instalar App Vertus</h3>
+                      <h3 className="text-sm font-bold text-vertus-white">Instalar App Roones</h3>
                       <p className="text-[10px] text-vertus-white/60">
                         {isIOS ? 'No seu iPhone ou iPad' : isAndroid ? 'No seu celular Android' : 'No seu Computador / Notebook'}
                       </p>
@@ -208,7 +208,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
                           2
                         </div>
                         <p>
-                          Ou clique nos <strong className="text-vertus-gold">3 pontos</strong> do navegador &gt; <strong>Salvar e compartilhar</strong> &gt; <strong>Instalar Vertus Performance</strong>.
+                          Ou clique nos <strong className="text-vertus-gold">3 pontos</strong> do navegador &gt; <strong>Salvar e compartilhar</strong> &gt; <strong>Instalar Roones Performance</strong>.
                         </p>
                       </div>
 

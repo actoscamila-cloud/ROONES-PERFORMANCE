@@ -14,9 +14,7 @@ export interface VoiceConfig {
 }
 
 const STORAGE_KEY_CONFIG = 'roones_iza_voice_config_v2';
-const STORAGE_KEY_CONFIG_LEGACY = 'vertus_iza_voice_config_v2';
 const STORAGE_SPEED_KEY = 'roones_voice_speed';
-const STORAGE_SPEED_KEY_LEGACY = 'vertus_voice_speed';
 
 // Configurações padrão humanizadas:
 // Pitch em 1.00 preserva o timbre orgânico da voz sem o efeito metálico/robótico
@@ -87,7 +85,7 @@ export function isSpeechSynthesisSupported(): boolean {
 export function getVoiceConfig(): VoiceConfig {
   if (typeof window === 'undefined') return { ...DEFAULT_VOICE_CONFIG };
   try {
-    const saved = localStorage.getItem(STORAGE_KEY_CONFIG) || localStorage.getItem(STORAGE_KEY_CONFIG_LEGACY);
+    const saved = localStorage.getItem(STORAGE_KEY_CONFIG);
     if (saved) {
       const parsed = JSON.parse(saved);
       return {
@@ -99,7 +97,7 @@ export function getVoiceConfig(): VoiceConfig {
       };
     }
     // Fallback para chave antiga de velocidade caso exista
-    const oldSpeed = localStorage.getItem(STORAGE_SPEED_KEY) || localStorage.getItem(STORAGE_SPEED_KEY_LEGACY);
+    const oldSpeed = localStorage.getItem(STORAGE_SPEED_KEY);
     if (oldSpeed) {
       const parsedSpeed = parseFloat(oldSpeed);
       if (!isNaN(parsedSpeed) && parsedSpeed >= 0.8 && parsedSpeed <= 1.5) {
@@ -118,9 +116,7 @@ export function saveVoiceConfig(config: Partial<VoiceConfig>) {
     const current = getVoiceConfig();
     const updated = { ...current, ...config };
     localStorage.setItem(STORAGE_KEY_CONFIG, JSON.stringify(updated));
-    localStorage.setItem(STORAGE_KEY_CONFIG_LEGACY, JSON.stringify(updated));
     localStorage.setItem(STORAGE_SPEED_KEY, updated.speed.toFixed(2));
-    localStorage.setItem(STORAGE_SPEED_KEY_LEGACY, updated.speed.toFixed(2));
   } catch (e) {
     console.warn('Erro ao salvar configuração de voz:', e);
   }
@@ -377,7 +373,7 @@ async function tryCloudTts(
   onEnd?: () => void,
   onError?: () => void
 ): Promise<boolean> {
-  const token = typeof window !== 'undefined' ? (localStorage.getItem('roones_auth_token') || localStorage.getItem('vertus_auth_token')) : null;
+  const token = typeof window !== 'undefined' ? (localStorage.getItem('roones_auth_token') || localStorage.getItem('roones_token')) : null;
   if (!token) return false;
 
   const tone = getVoiceConfig().preset;

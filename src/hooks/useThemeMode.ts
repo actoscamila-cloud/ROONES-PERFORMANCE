@@ -25,7 +25,6 @@ export function useThemeMode() {
         document.documentElement.classList.remove('light');
       }
       localStorage.setItem('roones_theme_mode', user.themeMode);
-      localStorage.setItem('vertus_theme_mode', user.themeMode);
     }
   }, [user?.themeMode]);
 

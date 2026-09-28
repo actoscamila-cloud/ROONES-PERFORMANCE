@@ -48,7 +48,6 @@ const Objections: React.FC = () => {
   useEffect(() => {
     try {
       localStorage.setItem('roones_fav_objections', JSON.stringify(favorites));
-      localStorage.setItem('vertus_fav_objections', JSON.stringify(favorites));
     } catch (e) {
       console.error(e);
     }

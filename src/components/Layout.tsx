@@ -21,7 +21,6 @@ const Layout: React.FC = () => {
       '/': 'ROONES PERFORMANCE | Iza IA',
       '/ia': 'ROONES PERFORMANCE | Iza IA',
       '/ia-roones': 'ROONES PERFORMANCE | Iza IA',
-      '/ia-vertus': 'ROONES PERFORMANCE | Iza IA',
       '/objections': 'ROONES PERFORMANCE | Banco de Objeções',
       '/tracks': 'ROONES PERFORMANCE | Trilhas de Treinamento',
       '/roleplay': 'ROONES PERFORMANCE | Roleplay Comercial',

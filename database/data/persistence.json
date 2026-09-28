@@ -64,8 +64,8 @@
           "name": "Ter"
         },
         {
-          "pts": 0,
-          "name": "Qua"
+          "name": "Qua",
+          "pts": 0
         },
         {
           "name": "Qui",
@@ -76,8 +76,8 @@
           "name": "Sex"
         },
         {
-          "name": "Sáb",
-          "pts": 0
+          "pts": 0,
+          "name": "Sáb"
         },
         {
           "name": "Dom",
@@ -98,8 +98,8 @@
           "name": "Ter"
         },
         {
-          "pts": 0,
-          "name": "Qua"
+          "name": "Qua",
+          "pts": 0
         },
         {
           "pts": 0,
@@ -114,8 +114,8 @@
           "name": "Sáb"
         },
         {
-          "name": "Dom",
-          "pts": 0
+          "pts": 0,
+          "name": "Dom"
         }
       ],
       "progress": 0,
@@ -142,8 +142,8 @@
       "completedModuleIds": [],
       "weeklyPoints": [
         {
-          "pts": 0,
-          "name": "Seg"
+          "name": "Seg",
+          "pts": 0
         },
         {
           "pts": 0,
@@ -158,16 +158,16 @@
           "pts": 0
         },
         {
-          "pts": 0,
-          "name": "Sex"
+          "name": "Sex",
+          "pts": 0
         },
         {
           "name": "Sáb",
           "pts": 0
         },
         {
-          "name": "Dom",
-          "pts": 0
+          "pts": 0,
+          "name": "Dom"
         }
       ]
     },
@@ -177,12 +177,12 @@
       "createdAt": "2026-09-17T18:27:01.233Z",
       "weeklyPoints": [
         {
-          "name": "Seg",
-          "pts": 0
+          "pts": 0,
+          "name": "Seg"
         },
         {
-          "pts": 0,
-          "name": "Ter"
+          "name": "Ter",
+          "pts": 0
         },
         {
           "pts": 0,
@@ -193,12 +193,12 @@
           "pts": 0
         },
         {
-          "name": "Sex",
-          "pts": 0
+          "pts": 0,
+          "name": "Sex"
         },
         {
-          "pts": 0,
-          "name": "Sáb"
+          "name": "Sáb",
+          "pts": 0
         },
         {
           "pts": 0,
@@ -234,20 +234,20 @@
           "name": "Qua"
         },
         {
-          "pts": 0,
-          "name": "Qui"
-        },
-        {
-          "pts": 0,
-          "name": "Sex"
-        },
-        {
-          "name": "Sáb",
+          "name": "Qui",
           "pts": 0
         },
         {
-          "name": "Dom",
+          "name": "Sex",
           "pts": 0
+        },
+        {
+          "pts": 0,
+          "name": "Sáb"
+        },
+        {
+          "pts": 0,
+          "name": "Dom"
         }
       ],
       "role": "CONSULTOR",
@@ -732,15 +732,5 @@
       "Oferecer o maior desconto possível"
     ],
     "question": "Qual é o elemento mais importante para criar Rapport imediato com uma cliente de alto padrão?"
-  },
-  "stats": {
-    "totalAiQueries": 24,
-    "objectionUsage": {
-      "Está muito caro": 18,
-      "Vou falar com meu marido": 14,
-      "Preciso pensar com calma": 11,
-      "Tenho medo de ficar artificial": 8,
-      "Achei mais barato na clínica concorrente": 7
-    }
   }
 }

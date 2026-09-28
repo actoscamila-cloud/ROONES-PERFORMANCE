@@ -72,7 +72,7 @@ export const RoleplayExecutiveSummaryModal: React.FC<RoleplayExecutiveSummaryMod
     setIsSaved(false);
 
     try {
-      const token = localStorage.getItem('roones_token') || localStorage.getItem('vertus_token') || localStorage.getItem('vertus_auth_token');
+      const token = localStorage.getItem('roones_token') || localStorage.getItem('roones_auth_token');
       const res = await fetch('/api/ai/roleplay-summary', {
         method: 'POST',
         headers: {
@@ -221,7 +221,6 @@ ${summary.recommendedScript}
       const existingPlans = existingPlansRaw ? JSON.parse(existingPlansRaw) : [];
       const updatedPlans = [summary, ...existingPlans.filter((p: any) => p.id !== summary.id)].slice(0, 30);
       localStorage.setItem('roones_dev_plans', JSON.stringify(updatedPlans));
-      localStorage.setItem('vertus_dev_plans', JSON.stringify(updatedPlans));
 
       // 2. Registrar como atividade recente no sistema
       addActivity({

@@ -318,7 +318,6 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const next = [sessionData, ...filtered];
       try {
         localStorage.setItem('roones_chat_sessions', JSON.stringify(next.slice(0, 50)));
-        localStorage.setItem('vertus_chat_sessions', JSON.stringify(next.slice(0, 50)));
       } catch {
         // ignore
       }

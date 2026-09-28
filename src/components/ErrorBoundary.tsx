@@ -42,8 +42,6 @@ export class ErrorBoundary extends Component<Props, State> {
       }
       localStorage.removeItem('roones_chat_sessions');
       localStorage.removeItem('roones_activities');
-      localStorage.removeItem('vertus_chat_sessions');
-      localStorage.removeItem('vertus_activities');
     } catch (e) {
       console.warn('Error clearing caches:', e);
     }
