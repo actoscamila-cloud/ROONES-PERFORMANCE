@@ -63,8 +63,9 @@ const Sidebar: React.FC = () => {
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center py-2 select-none">
-            <span className="text-xl font-serif font-bold text-vertus-gold tracking-widest">R</span>
-            <span className="text-[7px] font-sans font-bold tracking-[0.2em] text-vertus-sidebar-text/50 uppercase">P</span>
+            <div className="w-10 h-10 rounded-xl overflow-hidden border border-vertus-gold/30 shadow-md">
+              <img src="/logo.png" alt="Roones" className="w-full h-full object-cover" />
+            </div>
           </div>
         )}
         

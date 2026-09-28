@@ -58,6 +58,9 @@ import { toast } from 'sonner';
         className="w-full max-w-md bg-vertus-card border border-vertus-gray p-6 sm:p-10 rounded-3xl sm:rounded-[40px] vertus-shadow relative z-10"
       >
         <div className="flex flex-col items-center mb-8 text-center select-none">
+          <div className="w-16 h-16 mb-4 rounded-2xl overflow-hidden border border-vertus-gold/30 shadow-lg shadow-black/50">
+            <img src="/logo.png" alt="Roones Monogram" className="w-full h-full object-cover" />
+          </div>
           <h1 className="text-4xl font-serif font-bold tracking-[0.24em] text-vertus-gold mb-1">
             ROONES
           </h1>

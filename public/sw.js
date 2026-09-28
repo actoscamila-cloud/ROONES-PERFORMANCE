@@ -1,4 +1,4 @@
-const CACHE_NAME = 'roones-pwa-v11';
+const CACHE_NAME = 'roones-pwa-v12';
 const STATIC_ASSETS = [
   '/manifest.json',
   '/icon.svg',
