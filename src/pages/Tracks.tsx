@@ -136,7 +136,7 @@ const Tracks: React.FC = () => {
       <div className="space-y-6">
         <header>
           <h1 className="text-2xl font-serif font-bold mb-1">Trilhas de Conhecimento</h1>
-          <p className="text-vertus-white/50 text-xs">Especialize-se na metodologia Vertus e domine o mercado.</p>
+          <p className="text-vertus-white/50 text-xs">Especialize-se na metodologia Roones e domine o mercado.</p>
         </header>
 
         <div className="flex flex-col items-center justify-center p-12 bg-vertus-card border border-vertus-gray rounded-3xl text-center">
@@ -158,7 +158,7 @@ const Tracks: React.FC = () => {
     <div className="space-y-6">
       <header>
         <h1 className="text-2xl font-serif font-bold mb-1">Trilhas de Conhecimento</h1>
-        <p className="text-vertus-white/50 text-xs">Especialize-se na metodologia Vertus e domine o mercado.</p>
+        <p className="text-vertus-white/50 text-xs">Especialize-se na metodologia Roones e domine o mercado.</p>
       </header>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">

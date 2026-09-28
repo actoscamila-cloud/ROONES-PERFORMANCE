@@ -35,10 +35,8 @@ export function useThemeMode() {
       setThemeMode(e.detail.mode);
     };
     window.addEventListener('roones_theme_change' as any, handleThemeChange);
-    window.addEventListener('vertus_theme_change' as any, handleThemeChange);
     return () => {
       window.removeEventListener('roones_theme_change' as any, handleThemeChange);
-      window.removeEventListener('vertus_theme_change' as any, handleThemeChange);
     };
   }, []);
 
@@ -46,7 +44,6 @@ export function useThemeMode() {
     const nextMode: ThemeMode = themeMode === 'light' ? 'dark' : 'light';
     setThemeMode(nextMode);
     localStorage.setItem('roones_theme_mode', nextMode);
-    localStorage.setItem('vertus_theme_mode', nextMode);
 
     if (nextMode === 'light') {
       document.documentElement.classList.add('light');
@@ -58,7 +55,6 @@ export function useThemeMode() {
 
     // Dispatch event so other components update synchronously
     window.dispatchEvent(new CustomEvent('roones_theme_change', { detail: { mode: nextMode } }));
-    window.dispatchEvent(new CustomEvent('vertus_theme_change', { detail: { mode: nextMode } }));
 
     if (user && updateUser) {
       try {

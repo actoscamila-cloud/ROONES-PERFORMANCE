@@ -62,7 +62,7 @@
 
     <script>
       // Self-healing recovery function accessible anywhere
-      window.__roonesResetApp = window.__vertusResetApp = async function() {
+      window.__roonesResetApp = async function() {
         try {
           if ('caches' in window) {
             const keys = await caches.keys();
@@ -81,7 +81,7 @@
       // If React fails to replace #roones-initial-shell within 6.5 seconds, reveal the recovery button
       setTimeout(function() {
         var failsafeBox = document.getElementById('roones-failsafe-box');
-        if (failsafeBox && (document.getElementById('roones-initial-shell') || document.getElementById('vertus-initial-shell'))) {
+        if (failsafeBox && document.getElementById('roones-initial-shell')) {
           failsafeBox.style.display = 'block';
         }
       }, 6500);
@@ -91,7 +91,6 @@
         e.preventDefault();
         window.__deferredPrompt = e;
         window.dispatchEvent(new CustomEvent('roones:pwa-prompt-ready'));
-        window.dispatchEvent(new CustomEvent('vertus:pwa-prompt-ready'));
       });
 
       // Service Worker registration with instant update checks

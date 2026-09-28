@@ -81,7 +81,7 @@ self.addEventListener('fetch', (event) => {
             return caches.match('/').then((rootCached) => {
               if (rootCached) return rootCached;
               return new Response(
-                '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vertus Offline</title><style>body{background:#0F0F0F;color:#D4AF37;font-family:sans-serif;text-align:center;padding:40px 20px;}button{background:#D4AF37;color:#0F0F0F;border:none;padding:12px 24px;border-radius:12px;font-weight:bold;margin-top:20px;cursor:pointer;}</style></head><body><h2>Sem Conexão</h2><p>Verifique sua internet e tente novamente.</p><button onclick="window.location.reload()">Tentar Novamente</button></body></html>',
+                '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Roones Offline</title><style>body{background:#0F0F0F;color:#D4AF37;font-family:sans-serif;text-align:center;padding:40px 20px;}button{background:#D4AF37;color:#0F0F0F;border:none;padding:12px 24px;border-radius:12px;font-weight:bold;margin-top:20px;cursor:pointer;}</style></head><body><h2>Sem Conexão</h2><p>Verifique sua internet e tente novamente.</p><button onclick="window.location.reload()">Tentar Novamente</button></body></html>',
                 { headers: { 'Content-Type': 'text/html; charset=utf-8' } }
               );
             });

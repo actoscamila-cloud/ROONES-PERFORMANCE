@@ -45,7 +45,7 @@ const Profile: React.FC = () => {
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem('vertus_dev_plans');
+      const saved = localStorage.getItem('roones_dev_plans') || localStorage.getItem('vertus_dev_plans');
       if (saved) {
         setDevPlans(JSON.parse(saved));
       }

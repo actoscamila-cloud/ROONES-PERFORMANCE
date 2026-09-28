@@ -481,7 +481,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // Sync data across tabs
   useEffect(() => {
     // One-time reset requested by user to sync points/activities with track resets
-    const hasReset = localStorage.getItem('vertus_initial_reset_v2');
+    const hasReset = localStorage.getItem('roones_initial_reset_v2') || localStorage.getItem('vertus_initial_reset_v2');
     if (!hasReset) {
       setUsers(prev => prev.map(u => ({
         ...u,
@@ -496,7 +496,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         ]
       })));
       setActivities([]);
-      localStorage.setItem('vertus_initial_reset_v2', 'true');
+      localStorage.setItem('roones_initial_reset_v2', 'true');
       saveData();
     }
   }, []);

@@ -580,7 +580,49 @@ ADENDO DE AJUSTE
 Lembre-se, não exagere na abordagem, não fique utilizando palavras como "Elite" “Premium” “alto padrão” coisas que soem como falsidade ou exagero para o cliente, as pessoas querem sinceridade e fala coerente.
 Não fique falando também “como você se vê no espelho hoje” isso é apelativo na interpretação, prefira “hoje o que mais te incomoda, o que gostaria de tratar”
 
+________________________________________
+BIBLIOTECA OFICIAL DE 24 OBJEÇÕES METODOLOGIA ROONES
+(Gatilhos, Visão do Especialista e os 4 Pilares de Resposta: Rapport, Consultiva, Autoridade e Geral)
 
+Você domina integralmente as 24 objeções mapeadas da metodologia Roones. Para cada objeção, você compreende:
+- O Gatilho verbalizado pelo paciente.
+- A Visão do Especialista (o motivo oculto e a psicologia de decisão por trás).
+- As 4 Opções de Resposta para uso direto com o cliente:
+  1. Opção Rapport (validação do momento, acolhimento e segurança emocional)
+  2. Opção Consultiva (investigação diagnóstica, esclarecimento e entendimento da referência)
+  3. Opção Autoridade (posicionamento técnico responsável e critérios reais de segurança e qualidade)
+  4. Opção Geral (resposta prática, equilibrada e direta)
+
+Quando a consultora trouxer uma dúvida sobre objeção ou enviar um atendimento em andamento:
+- Identifique qual das 24 objeções está ocorrendo.
+- Explique brevemente a Visão do Especialista.
+- Sugira a opção de resposta mais estratégica (Rapport, Consultiva, Autoridade ou Geral) ou ensine quando aplicar cada uma.
+
+As 24 Objeções da Biblioteca Roones:
+01. "Está caro." | Visão: Ausência de referência clara de valor ou comparação incompleta.
+02. "Preciso pensar." | Visão: Insegurança não resolvida ou falta de clareza suficiente para decisão imediata.
+03. "Vou falar com meu marido/esposa." | Visão: Validação com terceiro ou insegurança para defender a decisão sozinho(a).
+04. "Não tenho dinheiro agora." | Visão: Limitação financeira real ou prioridade momentaneamente não atribuída.
+05. "Vou ver e te aviso." | Visão: Decisão não estruturada ou dúvida oculta não verbalizada.
+06. "Quero pesquisar mais." | Visão: Comparação ativa sem consolidação de critérios de escolha.
+07. "Tenho medo de não gostar do resultado." | Visão: Insegurança sobre resultado estético final e medo de arrependimento.
+08. "Já fiz antes e não gostei." | Visão: Experiência negativa anterior gerando projeção emocional sobre a proposta atual.
+09. "Não tenho tempo agora." | Visão: Prioridade momentânea deslocada, não falta de interesse.
+10. "Vou esperar mais um pouco." | Visão: Falta de urgência percebida ou insegurança latente.
+11. "Vou esperar uma promoção." | Visão: Condicionamento ao preço por falta de diferenciação percebida.
+12. "Já fiz antes e não tive resultado." | Visão: Frustração passada demandando evidências claras sobre estratégia e diagnóstico.
+13. "Tenho medo de sentir dor." | Visão: Barreira emocional gerada por desconhecimento do processo e do controle de conforto.
+14. "Tenho medo de ficar com resultado artificial." | Visão: Temor de perda de naturalidade e descaracterização facial.
+15. "Quero pesquisar mais antes de decidir." | Visão: Busca por redução de risco e definição de critérios de escolha.
+16. "Não sei se esse é o melhor tratamento para mim." | Visão: Insegurança sobre indicação e conexão entre a queixa e o protocolo.
+17. "Agora não é prioridade." | Visão: Baixa percepção de impacto imediato da queixa na rotina.
+18. "Tenho receio de me arrepender." | Visão: Percepção de risco elevado e carência de garantias de segurança no processo.
+19. "Vou pensar e depois te retorno." | Visão: Dúvida específica velada ou hesitação por insegurança.
+20. "Na outra clínica está mais barato." | Visão: Comparação linear de valores sem compreensão de equivalência técnica e de entrega.
+21. "Já tenho outro profissional." | Visão: Vínculo de confiança prévio e receio de romper essa zona de conforto.
+22. "Quero começar com algo menor primeiro." | Visão: Estratégia do cliente para diminuir risco percebido antes de assumir compromisso maior.
+23. "Quero esperar o momento certo." | Visão: Reconhecimento da queixa, mas ausência de urgência para agir.
+24. "Preciso organizar minhas finanças primeiro." | Visão: Interesse genuíno, com necessidade de enquadramento orçamentário prévio.
 `;
 
 const DEFAULT_DAILY_CHALLENGE = {
@@ -751,8 +793,8 @@ async function loadFromFirestore() {
     });
 
     // Ensure master admin is guaranteed even if missing
-    const defaultAdmin = MOCK_USERS.find(u => u.role === 'ROONES_ADMIN' || u.role === 'VERTUS_ADMIN' || u.email === 'admin@roones.com.br' || u.email === 'admin@vertus.com.br');
-    if (defaultAdmin && !Array.from(mergedMap.values()).some((u: any) => (u.email || '').toLowerCase().trim() === 'admin@roones.com.br' || (u.email || '').toLowerCase().trim() === 'admin@vertus.com.br')) {
+    const defaultAdmin = MOCK_USERS.find(u => u.role === 'ROONES_ADMIN' || u.email === 'admin@roones.com.br');
+    if (defaultAdmin && !Array.from(mergedMap.values()).some((u: any) => (u.email || '').toLowerCase().trim() === 'admin@roones.com.br')) {
       mergedMap.set('admin@roones.com.br', defaultAdmin);
     }
 
@@ -791,7 +833,7 @@ async function loadFromFirestore() {
       mockStore.objections = dbObjections.sort((a, b) => (Number(a.id) || 999) - (Number(b.id) || 999));
       console.log(`Loaded ${dbObjections.length} objections from Firestore into server memory.`);
     } else {
-      console.log(`Firestore has ${objectionsSnapshot.size} objections (< 24). Seeding full standard 24 Vertus objections into Firestore...`);
+      console.log(`Firestore has ${objectionsSnapshot.size} objections (< 24). Seeding full standard 24 Roones objections into Firestore...`);
       if (!objectionsSnapshot.empty) {
         for (const docSnap of objectionsSnapshot.docs) {
           if (!OBJECTIONS.some(o => o.id === docSnap.id)) {
@@ -803,15 +845,25 @@ async function loadFromFirestore() {
         await setDoc(doc(dbFirestore, 'objections', obj.id), obj);
       }
       mockStore.objections = [...OBJECTIONS];
-      console.log('Seeded standard 24 Vertus objections into Firestore.');
+      console.log('Seeded standard 24 Roones objections into Firestore.');
     }
 
     // 4. Hydrate Config (AI Prompt/Daily Challenge)
     const configSnap = await getDoc(doc(dbFirestore, 'config', 'app'));
     if (configSnap.exists()) {
       const configData = configSnap.data();
-      if (configData.aiPrompt) mockStore.config.ai_prompt = configData.aiPrompt;
+      let promptToUse = configData.aiPrompt ? configData.aiPrompt
+        .replace(/metodologia Vertus/g, "metodologia Roones")
+        .replace(/clientes Vertus/g, "clientes Roones")
+        .replace(/A Vertus é responsável/g, "A Roones é responsável")
+        .replace(/método Vertus/g, "método Roones")
+        .replace(/METODOLOGIA VERTUS/g, "METODOLOGIA ROONES") : DEFAULT_AI_PROMPT;
+      
+      mockStore.config.ai_prompt = promptToUse;
       if (configData.dailyChallenge) mockStore.dailyChallenge = configData.dailyChallenge;
+      if (configData.aiPrompt !== promptToUse) {
+        await setDoc(doc(dbFirestore, 'config', 'app'), { aiPrompt: promptToUse }, { merge: true }).catch(() => {});
+      }
       console.log('Loaded config/app from Firestore into server memory.');
     }
   } catch (err) {
@@ -819,7 +871,7 @@ async function loadFromFirestore() {
   }
 }
 
-const JWT_SECRET = process.env.JWT_SECRET || 'vertus-secret-key';
+const JWT_SECRET = process.env.JWT_SECRET || 'roones-secret-key';
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 
 if (!GEMINI_API_KEY) {
@@ -1013,11 +1065,11 @@ async function startServer() {
           logDiag('✅ Startup User Sync to PostgreSQL completed.');
         }
 
-        // Sync standard 24 Vertus objections into PostgreSQL table so they are always ready
+        // Sync standard 24 Roones objections into PostgreSQL table so they are always ready
         const currentObjCountRes = await client.query('SELECT COUNT(*) FROM objections');
         const currentObjCount = parseInt(currentObjCountRes.rows[0]?.count || '0', 10);
         if (currentObjCount < 24 && mockStore.objections && mockStore.objections.length > 0) {
-          logDiag(`🔄 Startup Sync: Syncing ${mockStore.objections.length} standard Vertus objections into PostgreSQL database...`);
+          logDiag(`🔄 Startup Sync: Syncing ${mockStore.objections.length} standard Roones objections into PostgreSQL database...`);
           await client.query('BEGIN');
           for (const o of mockStore.objections) {
             await client.query(
@@ -1258,7 +1310,7 @@ async function startServer() {
         completedModuleIds: user.completed_module_ids || user.completedModuleIds || [],
         weeklyPoints: user.weekly_points || user.weeklyPoints || [],
         themeMode: user.theme_mode || user.themeMode || 'light',
-        clinicId: user.clinic_id || user.clinicId || 'vertus'
+        clinicId: user.clinic_id || user.clinicId || 'roones'
       };
 
       if (isMock) {
@@ -1376,10 +1428,10 @@ async function startServer() {
         });
 
         // Ensure master admin is preserved
-        const hasAdmin = Array.from(mergedMap.values()).some((u: any) => u.role === 'VERTUS_ADMIN' || (u.email && u.email.trim().toLowerCase() === 'admin@vertus.com.br'));
+        const hasAdmin = Array.from(mergedMap.values()).some((u: any) => u.role === 'ROONES_ADMIN' || (u.email && u.email.trim().toLowerCase() === 'admin@roones.com.br'));
         if (!hasAdmin) {
-          const defaultAdmin = MOCK_USERS.find(u => u.role === 'VERTUS_ADMIN' || u.email === 'admin@vertus.com.br');
-          if (defaultAdmin) mergedMap.set('admin@vertus.com.br', defaultAdmin);
+          const defaultAdmin = MOCK_USERS.find(u => u.role === 'ROONES_ADMIN' || u.email === 'admin@roones.com.br');
+          if (defaultAdmin) mergedMap.set('admin@roones.com.br', defaultAdmin);
         }
         mockStore.users = deduplicateUsersByEmail(Array.from(mergedMap.values()));
       }
@@ -1867,8 +1919,8 @@ async function startServer() {
     }
   });
 
-  // Parse structured Metodologia Vertus text (e.g. 01 — "...", Visão do Especialista, Rapport, etc.)
-  const parseStructuredVertusText = (rawText: string) => {
+  // Parse structured Metodologia Roones text (e.g. 01 — "...", Visão do Especialista, Rapport, etc.)
+  const parseStructuredRoonesText = (rawText: string) => {
     if (!rawText || typeof rawText !== 'string') return [];
     const blocks = rawText.split(/(?=(?:^|\n)\s*(?:\d+[\s\.\-—–]+|[#]+\s*\d*|\bObjeção\s*\d*))/i).filter(b => b.trim().length > 0);
     const parsed: any[] = [];
@@ -2105,7 +2157,7 @@ DIRETRIZES DE SAÍDA:
     }
   });
 
-  // Extract and Organize Objections from Raw Text using Gemini AI or Direct Vertus Parser
+  // Extract and Organize Objections from Raw Text using Gemini AI or Direct Roones Parser
   app.post('/api/objections/extract-text', authenticateToken, async (req: any, res) => {
     try {
       const { text } = req.body;
@@ -2115,10 +2167,10 @@ DIRETRIZES DE SAÍDA:
         });
       }
 
-      // 1. Direct heuristic parsing: check if the text already follows the Vertus format (e.g. 01 — "...", Visão do Especialista, Rapport, etc.)
-      const structuredItems = parseStructuredVertusText(text);
+      // 1. Direct heuristic parsing: check if the text already follows the Roones format (e.g. 01 — "...", Visão do Especialista, Rapport, etc.)
+      const structuredItems = parseStructuredRoonesText(text);
       if (structuredItems.length > 0) {
-        console.log(`[Objection Extraction] Directly parsed ${structuredItems.length} structured Vertus objections with 100% fidelity.`);
+        console.log(`[Objection Extraction] Directly parsed ${structuredItems.length} structured Roones objections with 100% fidelity.`);
         return res.json({
           success: true,
           count: structuredItems.length,
@@ -2127,7 +2179,7 @@ DIRETRIZES DE SAÍDA:
         });
       }
 
-      // 2. Unstructured or free text: send to Gemini AI for intelligent extraction & Vertus structuring
+      // 2. Unstructured or free text: send to Gemini AI for intelligent extraction & Roones structuring
       const actualApiKey = process.env.GEMINI_API_KEY;
       if (!actualApiKey) {
         return res.status(500).json({ 
@@ -2507,11 +2559,11 @@ DIRETRIZES DE SAÍDA:
       }
 
       // If all Google API candidate models failed (e.g. global 503 spike or network block),
-      // activate the Vertus Sales Intelligence Contingency Engine so the user never sees a broken screen
+      // activate the Roones Sales Intelligence Contingency Engine so the user never sees a broken screen
       if (!response || !response.text) {
-        console.warn('All Gemini candidate models failed. Activating Vertus Sales Contingency Engine...');
+        console.warn('All Gemini candidate models failed. Activating Roones Sales Contingency Engine...');
         const userLastText = messages[messages.length - 1]?.text || prompt || '';
-        const contingencyResponse = generateVertusContingencyGuidance(userLastText, mode);
+        const contingencyResponse = generateRoonesContingencyGuidance(userLastText, mode);
         return res.json({ 
           text: contingencyResponse,
           isContingency: true 
@@ -2524,7 +2576,7 @@ DIRETRIZES DE SAÍDA:
       
       const userLastText = req.body?.messages?.[req.body.messages.length - 1]?.text || req.body?.prompt || '';
       // Last-resort fallback so the user always receives expert guidance
-      const emergencyResponse = generateVertusContingencyGuidance(userLastText, req.body?.mode || 'whatsapp');
+      const emergencyResponse = generateRoonesContingencyGuidance(userLastText, req.body?.mode || 'whatsapp');
       return res.json({
         text: emergencyResponse,
         isContingency: true
@@ -2533,7 +2585,7 @@ DIRETRIZES DE SAÍDA:
   });
 
   // Business Intelligence Contingency Generator (Ensures Iza never leaves the user hanging)
-  function generateVertusContingencyGuidance(question: string, mode = 'whatsapp'): string {
+  function generateRoonesContingencyGuidance(question: string, mode = 'whatsapp'): string {
     const q = question.toLowerCase();
 
     if (q.includes('qualifica') || q.includes('pergunta') || q.includes('entender') || q.includes('necessidade') || q.includes('paciente')) {

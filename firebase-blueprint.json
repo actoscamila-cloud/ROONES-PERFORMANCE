@@ -8,7 +8,7 @@
         "id": { "type": "string" },
         "name": { "type": "string" },
         "email": { "type": "string", "format": "email" },
-        "role": { "type": "string", "enum": ["CONSULTOR", "SUPER_ADMIN", "VERTUS_ADMIN"] },
+        "role": { "type": "string", "enum": ["CONSULTOR", "SUPER_ADMIN", "ROONES_ADMIN", "VERTUS_ADMIN"] },
         "points": { "type": "number" },
         "progress": { "type": "number" },
         "avatar": { "type": "string" },

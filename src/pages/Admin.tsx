@@ -871,7 +871,6 @@ const Admin: React.FC = () => {
                     >
                       <option value="CONSULTOR">Consultor (Padrão)</option>
                       <option value="ROONES_ADMIN">Administrador Roones</option>
-                      <option value="VERTUS_ADMIN">Administrador Roones (Legado)</option>
                     </select>
                   </div>
 

@@ -21,7 +21,7 @@ export const extractSuggestedMessage = (fullText: string): string => {
   }
 
   // 2. Cut off strategic/diagnostic sections if present without horizontal divider
-  const explanationCutoffRegex = /\n\s*(?:#{1,4}\s+|\*{1,2})?(?:O que observar|Observações?|Análise|Por que funciona|Estratégia|Visão (?:do especialista|Roones|Vertus)|Dica(?: de ouro| da Iza| prática)?|Como conduzir|Próximos passos?|Passo a passo|Critérios?|Entonação|Feedback|Orientações?|Motivo oculto)(?::|\*{1,2}|$)[\s\S]*$/i;
+  const explanationCutoffRegex = /\n\s*(?:#{1,4}\s+|\*{1,2})?(?:O que observar|Observações?|Análise|Por que funciona|Estratégia|Visão (?:do especialista|Roones)|Dica(?: de ouro| da Iza| prática)?|Como conduzir|Próximos passos?|Passo a passo|Critérios?|Entonação|Feedback|Orientações?|Motivo oculto)(?::|\*{1,2}|$)[\s\S]*$/i;
   if (explanationCutoffRegex.test(text)) {
     const truncated = text.replace(explanationCutoffRegex, '').trim();
     if (truncated.length > 10) {
@@ -122,7 +122,7 @@ export const parseAiMessageParts = (fullText: string): ParsedAiMessage => {
     const script = extractSuggestedMessage(raw);
     if (script && script.length > 15) {
       // Find where strategy starts
-      const cutoffRegex = /\n\s*(?:#{1,4}\s+|\*{1,2})?(?:O que observar|Observações?|Análise|Por que funciona|Estratégia|Visão (?:do especialista|Roones|Vertus)|Dica(?: de ouro| da Iza| prática)?|Como conduzir|Próximos passos?|Passo a passo|Critérios?|Entonação|Feedback|Orientações?|Motivo oculto)(?::|\*{1,2}|$)[\s\S]*$/i;
+      const cutoffRegex = /\n\s*(?:#{1,4}\s+|\*{1,2})?(?:O que observar|Observações?|Análise|Por que funciona|Estratégia|Visão (?:do especialista|Roones)|Dica(?: de ouro| da Iza| prática)?|Como conduzir|Próximos passos?|Passo a passo|Critérios?|Entonação|Feedback|Orientações?|Motivo oculto)(?::|\*{1,2}|$)[\s\S]*$/i;
       const match = cutoffRegex.exec(raw);
       const strategy = match ? match[0].trim() : null;
 
@@ -136,7 +136,7 @@ export const parseAiMessageParts = (fullText: string): ParsedAiMessage => {
   }
 
   // Check if there is an explanation cutoff
-  const cutoffRegex = /\n\s*(?:#{1,4}\s+|\*{1,2})?(?:O que observar|Observações?|Análise|Por que funciona|Estratégia|Visão (?:do especialista|Roones|Vertus)|Dica(?: de ouro| da Iza| prática)?|Como conduzir|Próximos passos?|Passo a passo|Critérios?|Entonação|Feedback|Orientações?|Motivo oculto)(?::|\*{1,2}|$)[\s\S]*$/i;
+  const cutoffRegex = /\n\s*(?:#{1,4}\s+|\*{1,2})?(?:O que observar|Observações?|Análise|Por que funciona|Estratégia|Visão (?:do especialista|Roones)|Dica(?: de ouro| da Iza| prática)?|Como conduzir|Próximos passos?|Passo a passo|Critérios?|Entonação|Feedback|Orientações?|Motivo oculto)(?::|\*{1,2}|$)[\s\S]*$/i;
   const match = cutoffRegex.exec(raw);
   if (match && match.index > 20) {
     const firstPart = raw.slice(0, match.index).trim();

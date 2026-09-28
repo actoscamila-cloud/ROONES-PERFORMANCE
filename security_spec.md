@@ -1,4 +1,4 @@
-# Security Specification - Vertus Admin
+# Security Specification - Roones Admin
 
 ## 1. Data Invariants
 - Each user profile must belong to a specific UID (id).

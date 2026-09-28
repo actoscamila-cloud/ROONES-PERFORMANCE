@@ -131,7 +131,7 @@ const Ranking: React.FC = () => {
                   </div>
                   <div className="min-w-0">
                     <p className="font-bold group-hover:text-vertus-gold transition-colors truncate">{user.name}</p>
-                    <p className="text-[10px] text-vertus-white/40 uppercase tracking-widest truncate">Clínica {user.clinicId || 'Vertus'}</p>
+                    <p className="text-[10px] text-vertus-white/40 uppercase tracking-widest truncate">Clínica {user.clinicId || 'Roones'}</p>
                   </div>
                 </div>
                 <div className="col-span-2">
@@ -176,7 +176,7 @@ const Ranking: React.FC = () => {
                   </div>
                   <div className="min-w-0">
                     <p className="font-semibold text-xs sm:text-sm text-vertus-white truncate">{user.name}</p>
-                    <p className="text-[10px] text-vertus-white/40 truncate">Clínica {user.clinicId || 'Vertus'} • {progress}% concluído</p>
+                    <p className="text-[10px] text-vertus-white/40 truncate">Clínica {user.clinicId || 'Roones'} • {progress}% concluído</p>
                   </div>
                 </div>
 

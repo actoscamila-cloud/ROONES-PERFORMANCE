@@ -112,7 +112,7 @@ const RecordedClasses: React.FC = () => {
             <div className="w-8 h-8 gold-gradient rounded-lg flex items-center justify-center">
               <Play className="w-4 h-4 text-vertus-bg" />
             </div>
-            <span className="text-[10px] font-bold text-vertus-gold uppercase tracking-widest">Masterclass Vertus</span>
+            <span className="text-[10px] font-bold text-vertus-gold uppercase tracking-widest">Masterclass Roones</span>
           </div>
           <h1 className="text-2xl font-serif font-bold mb-1">Aulas Gravadas</h1>
           <p className="text-vertus-white/50 text-xs">Acesse conteúdos exclusivos e aprofunde seus conhecimentos com nossos especialistas.</p>
