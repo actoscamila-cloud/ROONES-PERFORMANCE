@@ -56,8 +56,8 @@
       "completedModuleIds": [],
       "weeklyPoints": [
         {
-          "name": "Seg",
-          "pts": 0
+          "pts": 0,
+          "name": "Seg"
         },
         {
           "pts": 0,
@@ -72,16 +72,16 @@
           "pts": 0
         },
         {
-          "pts": 0,
-          "name": "Sex"
+          "name": "Sex",
+          "pts": 0
         },
         {
           "pts": 0,
           "name": "Sáb"
         },
         {
-          "name": "Dom",
-          "pts": 0
+          "pts": 0,
+          "name": "Dom"
         }
       ]
     },
@@ -106,8 +106,8 @@
           "name": "Qui"
         },
         {
-          "pts": 0,
-          "name": "Sex"
+          "name": "Sex",
+          "pts": 0
         },
         {
           "pts": 0,
@@ -119,7 +119,7 @@
         }
       ],
       "progress": 0,
-      "clinicId": "Roones",
+      "clinicId": "Vertus",
       "createdAt": "2026-09-09T19:11:57.688Z",
       "points": 0,
       "accessDuration": "LIFETIME",
@@ -150,8 +150,8 @@
           "name": "Ter"
         },
         {
-          "name": "Qua",
-          "pts": 0
+          "pts": 0,
+          "name": "Qua"
         },
         {
           "name": "Qui",
@@ -162,12 +162,12 @@
           "pts": 0
         },
         {
-          "name": "Sáb",
-          "pts": 0
+          "pts": 0,
+          "name": "Sáb"
         },
         {
-          "pts": 0,
-          "name": "Dom"
+          "name": "Dom",
+          "pts": 0
         }
       ]
     },
@@ -177,20 +177,20 @@
       "createdAt": "2026-09-17T18:27:01.233Z",
       "weeklyPoints": [
         {
-          "pts": 0,
-          "name": "Seg"
+          "name": "Seg",
+          "pts": 0
         },
         {
-          "name": "Ter",
-          "pts": 0
+          "pts": 0,
+          "name": "Ter"
         },
         {
           "pts": 0,
           "name": "Qua"
         },
         {
-          "name": "Qui",
-          "pts": 0
+          "pts": 0,
+          "name": "Qui"
         },
         {
           "pts": 0,
@@ -201,8 +201,8 @@
           "pts": 0
         },
         {
-          "pts": 0,
-          "name": "Dom"
+          "name": "Dom",
+          "pts": 0
         }
       ],
       "password": "123456",
@@ -222,16 +222,68 @@
       "monogramStyle": "graphite",
       "weeklyPoints": [
         {
+          "name": "Seg",
+          "pts": 0
+        },
+        {
           "pts": 0,
-          "name": "Seg"
+          "name": "Ter"
+        },
+        {
+          "name": "Qua",
+          "pts": 0
+        },
+        {
+          "pts": 0,
+          "name": "Qui"
+        },
+        {
+          "name": "Sex",
+          "pts": 0
+        },
+        {
+          "name": "Sáb",
+          "pts": 0
+        },
+        {
+          "name": "Dom",
+          "pts": 0
+        }
+      ],
+      "role": "CONSULTOR",
+      "completedModuleIds": [],
+      "email": "facedoctorparqueprado@gmail.com",
+      "name": "FACE DOCTOR",
+      "bio": "",
+      "progress": 0,
+      "clinicId": "FACE DOCTOR",
+      "createdAt": "2026-09-17T18:39:46.334Z",
+      "phone": "",
+      "accessDuration": "LIFETIME",
+      "password": "123456"
+    },
+    {
+      "id": "4",
+      "role": "VERTUS_ADMIN",
+      "name": "Roones",
+      "accessDuration": "LIFETIME",
+      "password": "admin",
+      "points": 0,
+      "clinicId": "vertus",
+      "completedModuleIds": [],
+      "progress": 0,
+      "weeklyPoints": [
+        {
+          "name": "Seg",
+          "pts": 0
         },
         {
           "name": "Ter",
           "pts": 0
         },
         {
-          "pts": 0,
-          "name": "Qua"
+          "name": "Qua",
+          "pts": 0
         },
         {
           "name": "Qui",
@@ -246,21 +298,62 @@
           "name": "Sáb"
         },
         {
-          "pts": 0,
-          "name": "Dom"
+          "name": "Dom",
+          "pts": 0
         }
       ],
-      "role": "CONSULTOR",
-      "completedModuleIds": [],
-      "email": "facedoctorparqueprado@gmail.com",
-      "name": "FACE DOCTOR",
+      "createdAt": "2024-01-01T00:00:00Z",
       "bio": "",
-      "progress": 0,
-      "clinicId": "FACE DOCTOR",
-      "createdAt": "2026-09-17T18:39:46.334Z",
       "phone": "",
+      "email": "admin@vertus.com.br"
+    },
+    {
+      "id": "usr_1791921617435_bbdou",
+      "theme": "gold",
+      "password": "123456",
+      "themeMode": "dark",
+      "progress": 0,
+      "clinicId": "Camila Silva",
+      "bio": "",
+      "phone": "4391386660",
+      "completedModuleIds": [],
       "accessDuration": "LIFETIME",
-      "password": "123456"
+      "role": "CONSULTOR",
+      "weeklyPoints": [
+        {
+          "name": "Seg",
+          "pts": 0
+        },
+        {
+          "pts": 0,
+          "name": "Ter"
+        },
+        {
+          "pts": 0,
+          "name": "Qua"
+        },
+        {
+          "pts": 0,
+          "name": "Qui"
+        },
+        {
+          "pts": 0,
+          "name": "Sex"
+        },
+        {
+          "pts": 0,
+          "name": "Sáb"
+        },
+        {
+          "name": "Dom",
+          "pts": 0
+        }
+      ],
+      "monogramStyle": "graphite",
+      "email": "dra.camilasilva@hotmail.com",
+      "points": 0,
+      "name": "Camila Silva",
+      "createdAt": "2026-10-13T20:00:17.435Z"
     }
   ],
   "tracks": [

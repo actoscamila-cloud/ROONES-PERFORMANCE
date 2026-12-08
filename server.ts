@@ -884,8 +884,10 @@ async function startServer() {
   const app = express();
   const PORT = process.env.NODE_ENV === 'production' ? (process.env.PORT || 3000) : 3000;
 
-  // Hydrate mockStore from Firestore if available
-  await loadFromFirestore();
+  // Hydrate mockStore from Firestore in the background so port binding is instant
+  loadFromFirestore().catch(err => {
+    console.error('Error hydrating memory from Firestore:', err);
+  });
 
   app.use(cors());
   app.use(express.json({ limit: '50mb' }));
@@ -2729,7 +2731,10 @@ DIRETRIZES DE SAÍDA:
 
   if (process.env.NODE_ENV !== 'production') {
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: { 
+        middlewareMode: true,
+        hmr: false
+      },
       appType: 'spa',
     });
     app.use(vite.middlewares);
@@ -2741,8 +2746,16 @@ DIRETRIZES DE SAÍDA:
     });
   }
 
-  app.listen(Number(PORT), '0.0.0.0', () => {
+  const server = app.listen(Number(PORT), '0.0.0.0', () => {
     console.log(`Server running on http://localhost:${PORT}`);
+  });
+
+  server.on('error', (err: any) => {
+    if (err.code === 'EADDRINUSE') {
+      console.warn(`Port ${PORT} in use, retrying or already bound.`);
+    } else {
+      console.error('Server error:', err);
+    }
   });
 }
 
